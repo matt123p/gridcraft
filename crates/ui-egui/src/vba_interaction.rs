@@ -17,7 +17,7 @@ pub(super) fn before_command(app: &SheetApp, id: &str, p: &Json) -> Result<()> {
     if matches!(id, "vba.reset" | "vba.close" | "ui.dialog.cancel") {
         return Ok(());
     }
-    if !e.bridge.interaction_permitted(&app.session, &wait.request) {
+    if !e.project.bridge.interaction_permitted(&app.session, &wait.request) {
         return Err("Interaction owner changed or consent was revoked; cancel the dialog or reset VBA.".into());
     }
     if id == "ui.dialog.set" && p.get("field").and_then(Json::as_str) == Some("om15Token") {
@@ -36,7 +36,7 @@ pub(super) fn complete(app: &mut SheetApp, token: u64, accepted: bool) -> Result
     if e.pending_interaction.as_ref().is_none_or(|p| p.request.token != token) {
         return Err("stale dialog completion".into());
     }
-    e.bridge.respond_to_interaction(token, Ok(Response::Accepted(accepted))).map_err(|e| e.description)
+    e.project.bridge.respond_to_interaction(token, Ok(Response::Accepted(accepted))).map_err(|e| e.description)
 }
 pub(super) fn poll(app: &mut SheetApp, ctx: &egui::Context) {
     let Some(mut e) = app.vba.take() else {
@@ -46,11 +46,11 @@ pub(super) fn poll(app: &mut SheetApp, ctx: &egui::Context) {
         let token = wait.request.token;
         let editor_visible = wait.editor_visible;
         let owned = app.dialog.as_ref().is_some_and(|d| d.values.get("om15Token").and_then(Json::as_u64) == Some(token));
-        if e.bridge.interaction_pending(token) {
-            if !e.bridge.interaction_permitted(&app.session, &wait.request) {
-                let _ = e.bridge.respond_to_interaction(token, Err("Interaction owner changed or consent was revoked.".into()));
+        if e.project.bridge.interaction_pending(token) {
+            if !e.project.bridge.interaction_permitted(&app.session, &wait.request) {
+                let _ = e.project.bridge.respond_to_interaction(token, Err("Interaction owner changed or consent was revoked.".into()));
             } else if !owned {
-                let _ = e.bridge.respond_to_interaction(token, Ok(Response::Accepted(false)));
+                let _ = e.project.bridge.respond_to_interaction(token, Ok(Response::Accepted(false)));
             } else {
                 e.pending_interaction = Some(wait);
             }
@@ -59,15 +59,15 @@ pub(super) fn poll(app: &mut SheetApp, ctx: &egui::Context) {
             if owned {
                 app.dialog = None;
             }
-            e.visible = editor_visible || matches!(e.ide.mode(), Mode::Break | Mode::Failed);
+            e.visible = editor_visible || matches!(e.project.ide.mode(), Mode::Break | Mode::Failed);
             e.focus_window = e.visible;
         }
     }
     if e.pending_interaction.is_none()
-        && let Some(request) = e.bridge.take_interaction_request()
+        && let Some(request) = e.project.bridge.take_interaction_request()
     {
         let token = request.token;
-        let result = if !e.bridge.interaction_permitted(&app.session, &request) {
+        let result = if !e.project.bridge.interaction_permitted(&app.session, &request) {
             Some(Err("Interaction owner changed or consent was revoked.".into()))
         } else {
             match &request.kind {
@@ -118,7 +118,7 @@ pub(super) fn poll(app: &mut SheetApp, ctx: &egui::Context) {
             }
         };
         if let Some(result) = result {
-            let _ = e.bridge.respond_to_interaction(token, result);
+            let _ = e.project.bridge.respond_to_interaction(token, result);
         }
         ctx.request_repaint();
     }

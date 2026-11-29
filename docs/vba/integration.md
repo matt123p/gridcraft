@@ -30,6 +30,7 @@ flowchart TD
 | tiny-vba | VBA syntax, compilation, verified IR, values/coercion, VM, debugger, source importer, shared editor and generic host protocol |
 | [`gridcraft-vba`](../../crates/vba/src/lib.rs) | Excel/Office nominal types, member dispatch, object identities, value conversion, event delivery and owned host continuations |
 | [`gridcraft-engine`](../../crates/engine/src/lib.rs) | Native commands, permission checks, undo, recalculation, documents/windows and file operations |
+| [`WorkbookProject`](../../crates/vba/src/project_host.rs) | Live workbook project, source loading, procedure discovery, execution and status shared by app and CLI |
 | [`ui-egui` VBA shell](../../crates/ui-egui/src/vba.rs) | Editor presentation, user consent, source IO, native/browser services and bounded logic ticks |
 | [Worksheet provider](../../crates/vba/src/worksheet.rs) | Read-only custom-function execution through the calculator's generic provider interface |
 
@@ -96,9 +97,8 @@ tiny-vba owns the reusable rules for binding, identity and invocation.
 
 ## Startup and execution
 
-The [shell's editor state](../../crates/ui-egui/src/vba.rs) retains an `Ide`,
-`Bridge` and shared `EditorUi`. Their responsibilities stay separate throughout
-an invocation:
+The [shared workbook project](../../crates/vba/src/project_host.rs) owns the `Ide`
+and `Bridge`. The GUI wraps the project in an `EditorUi` for presentation.
 
 1. **Open source.** `vba.open` creates a bridge bound to the workbook. Normally it
    prefers applied GridCraft source, then imported binary-project source, then a
@@ -391,6 +391,20 @@ route. Programmatic calls return errors instead of opening implicit dialogs.
 | `vba.trust` | `{allow}`; grant/revoke consent for this editor/document instance |
 | `vba.return` | Return to the workbook while retaining project/debug state |
 | `vba.close` | `{discard?}`; close, refusing unapproved dirty-source loss |
+
+### Headless CLI and MCP
+
+Build `gridcraft-cli` with `--features vba` to use `vba.open`,
+`vba.compile`, `vba.entries`, `vba.trust`, `vba.run`, `vba.invoke`,
+`vba.status` and `vba.close` from `run --cmd` or headless MCP. MCP uses
+its existing `list_commands` and `execute_command` tools. Open loads source
+without executing it. Compilation and discovery are available before consent.
+Running VBA requires `vba.trust {"allow":true}` for the open project.
+
+Headless execution advances to completion in the command call. A procedure
+that needs an interactive service returns an error. VBA-initiated filesystem
+access is blocked in headless mode. Workbook edits use the same engine
+commands and undo grouping as desktop VBA.
 
 ## Where the behavior is verified
 

@@ -29,11 +29,11 @@ fn vba_printout_uses_actual_worker_and_native_printer_settings() {
     let ctx = egui::Context::default();
     for _ in 0..100 {
         gridcraft_ui_egui::vba::tick(&mut a, &ctx);
-        if a.vba.as_ref().unwrap().ide.mode() == Mode::Completed {
+        if a.vba.as_ref().unwrap().project.ide.mode() == Mode::Completed {
             break;
         }
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().project.ide.diagnostics);
     assert_eq!(jobs.borrow().len(), 1);
     assert_eq!(jobs.borrow()[0].1.copies, 3);
     assert_eq!(jobs.borrow()[0].1.destination, Destination::Printer("Chosen queue".into()));
@@ -53,19 +53,19 @@ fn vba_preview_opens_native_backstage_and_resumes_only_when_closed() {
     }
     assert!(a.backstage.is_some());
     assert!(!a.vba.as_ref().unwrap().visible);
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Waiting);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Waiting);
     for _ in 0..3 {
         gridcraft_ui_egui::vba::tick(&mut a, &ctx);
-        assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Waiting);
+        assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Waiting);
     }
     a.backstage = None;
     for _ in 0..100 {
         gridcraft_ui_egui::vba::tick(&mut a, &ctx);
-        if a.vba.as_ref().unwrap().ide.mode() == Mode::Completed {
+        if a.vba.as_ref().unwrap().project.ide.mode() == Mode::Completed {
             break;
         }
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().project.ide.diagnostics);
     assert_eq!(a.session.doc().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::new(0, 0)).display(), "7");
     assert!(a.vba.as_ref().unwrap().visible);
     if let Ok(path) = std::env::var("GRIDCRAFT_OM10_PREVIEW_CAPTURE") {
@@ -95,11 +95,11 @@ fn vba_export_picker_cancellation_returns_to_the_macro_without_writing() {
     let ctx = egui::Context::default();
     for _ in 0..100 {
         gridcraft_ui_egui::vba::tick(&mut a, &ctx);
-        if a.vba.as_ref().unwrap().ide.mode() == Mode::Completed {
+        if a.vba.as_ref().unwrap().project.ide.mode() == Mode::Completed {
             break;
         }
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().project.ide.diagnostics);
     assert_eq!(picks.borrow().len(), 1);
     assert!(picks.borrow()[0].ends_with(".pdf"));
     assert_eq!(a.session.doc().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::new(0, 0)).display(), "1004");
@@ -115,11 +115,11 @@ fn vba_export_picker_delegates_to_native_pdf_export_and_keeps_workbook_path() {
     let ctx = egui::Context::default();
     for _ in 0..100 {
         gridcraft_ui_egui::vba::tick(&mut a, &ctx);
-        if a.vba.as_ref().unwrap().ide.mode() == Mode::Completed {
+        if a.vba.as_ref().unwrap().project.ide.mode() == Mode::Completed {
             break;
         }
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().project.ide.diagnostics);
     let pdf = std::fs::read(&path).unwrap();
     assert!(pdf.starts_with(b"%PDF"));
     assert!(String::from_utf8_lossy(&pdf).contains("(Picker report) Tj"));
@@ -141,11 +141,11 @@ fn vba_unavailable_printer_never_submits_a_job() {
     let ctx = egui::Context::default();
     for _ in 0..100 {
         gridcraft_ui_egui::vba::tick(&mut a, &ctx);
-        if a.vba.as_ref().unwrap().ide.mode() == Mode::Completed {
+        if a.vba.as_ref().unwrap().project.ide.mode() == Mode::Completed {
             break;
         }
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().project.ide.diagnostics);
     assert_eq!(*count.borrow(), 0);
     assert_eq!(a.session.doc().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::new(0, 0)).display(), "1004");
 }

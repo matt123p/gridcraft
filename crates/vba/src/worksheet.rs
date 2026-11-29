@@ -101,6 +101,15 @@ impl Project {
             })
             .collect()
     }
+    /// Discover public entries in standard modules, including those in a native
+    /// project whose document modules or forms cannot use workbook source storage.
+    pub(crate) fn ide_entries(ide: &Ide) -> Result<Vec<Entry>> {
+        let modules = ide.modules.iter().filter(|m| m.kind == ModuleKind::Standard).map(|m| (m.name.clone(), m.text.clone())).collect::<Vec<_>>();
+        if modules.is_empty() {
+            return Ok(vec![]);
+        }
+        Self { modules, toolbar: vec![] }.entries()
+    }
     pub fn entries(&self) -> Result<Vec<Entry>> {
         let mut entries = Vec::new();
         for parsed in self.parsed()? {

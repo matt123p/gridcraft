@@ -743,3 +743,45 @@ fn stdio_cancel_and_batch_transcript() {
     assert_eq!(replies[2], json!([{"jsonrpc": "2.0", "id": 2, "result": {}}]));
     assert_eq!(replies[3], json!({"jsonrpc": "2.0", "id": 3, "result": {}}));
 }
+
+#[cfg(feature = "vba")]
+#[test]
+fn headless_vba_runs_with_consent_and_undoes_as_one_step() {
+    let mut server = server();
+    let source = "Public Sub UpdateTotals()\nRange(\"A1\").Value = 12\nRange(\"A2\").Value = 30\nEnd Sub\n";
+    let commands = ok(&mut server, "list_commands", json!({"search":"vba."}));
+    assert!(commands.as_array().unwrap().iter().any(|c| c["id"] == "vba.open"));
+    ok(&mut server, "execute_command", json!({"command":"vba.open","params":{"source":source}}));
+    let entries = ok(&mut server, "execute_command", json!({"command":"vba.entries"}));
+    assert_eq!(entries[0]["name"], "UpdateTotals");
+    ok(&mut server, "execute_command", json!({"command":"vba.compile","params":{"entry":"UpdateTotals"}}));
+
+    let invoke = json!({"command":"vba.invoke","params":{"entry":"UpdateTotals"}});
+    assert!(fails(&mut server, "execute_command", invoke.clone()).contains("explicit consent"));
+    assert!(ok(&mut server, "get_cell", json!({"cell":"A1"}))["value"].is_null());
+
+    ok(&mut server, "execute_command", json!({"command":"vba.trust","params":{"allow":true}}));
+    let result = ok(&mut server, "execute_command", invoke);
+    let status = ok(&mut server, "execute_command", json!({"command":"vba.status"}));
+    assert_eq!(result["mode"], status["mode"]);
+    assert_eq!(ok(&mut server, "get_cell", json!({"cell":"A1"}))["value"], json!(12.0));
+    assert_eq!(ok(&mut server, "get_cell", json!({"cell":"A2"}))["value"], json!(30.0));
+    ok(&mut server, "undo", json!({}));
+    assert!(ok(&mut server, "get_cell", json!({"cell":"A1"}))["value"].is_null());
+    assert!(ok(&mut server, "get_cell", json!({"cell":"A2"}))["value"].is_null());
+}
+
+#[cfg(feature = "vba")]
+#[test]
+fn headless_vba_reports_runtime_failure_and_releases_history() {
+    let mut server = server();
+    let source = "Public Sub Main()\nRange(\"B1\").Value = 7\nErr.Raise 5, , \"Test failure\"\nEnd Sub\n";
+    ok(&mut server, "execute_command", json!({"command":"vba.open","params":{"source":source}}));
+    ok(&mut server, "execute_command", json!({"command":"vba.trust","params":{"allow":true}}));
+    assert!(fails(&mut server, "execute_command", json!({"command":"vba.run"})).contains("Test failure"));
+    let status = ok(&mut server, "execute_command", json!({"command":"vba.status"}));
+    assert!(status["diagnostics"][0].as_str().unwrap().contains("Test failure"));
+    assert_eq!(ok(&mut server, "get_cell", json!({"cell":"B1"}))["value"], json!(7.0));
+    ok(&mut server, "undo", json!({}));
+    assert!(ok(&mut server, "get_cell", json!({"cell":"B1"}))["value"].is_null());
+}

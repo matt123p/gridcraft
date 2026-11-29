@@ -73,11 +73,11 @@ fn native_editor_has_one_separate_viewport_and_keeps_the_grid_live() {
     d.app.run("vba.open", json!({})).unwrap();
     assert_eq!(d.frame(), [id]);
     let byte = gridcraft_vba::DEMO.find("Range(\"B1\")").unwrap();
-    d.app.vba.as_mut().unwrap().ide.toggle_breakpoint_at(byte).unwrap();
+    d.app.vba.as_mut().unwrap().project.ide.toggle_breakpoint_at(byte).unwrap();
     d.app.run("vba.invoke", json!({"entry":"Main"})).unwrap();
     assert!(!d.app.vba.as_ref().unwrap().visible);
     assert_eq!(d.frame(), [id]);
-    assert_eq!(d.app.vba.as_ref().unwrap().ide.mode(), gridcraft_vba::Mode::Break);
+    assert_eq!(d.app.vba.as_ref().unwrap().project.ide.mode(), gridcraft_vba::Mode::Break);
     assert!(d.app.vba.as_ref().unwrap().visible);
     assert!(!d.app.session.doc().unwrap().wb.active().unwrap().cells.is_empty());
 }
@@ -87,11 +87,11 @@ fn window_close_hides_editor_preserves_dirty_source_and_focuses_workbook() {
     d.app.run("vba.open", json!({})).unwrap();
     let id = d.frame()[0];
     let text = "Sub KeepMe()\nDebug.Print 7\nEnd Sub\n";
-    d.app.vba.as_mut().unwrap().ide.set_text(text.into()).unwrap();
+    d.app.vba.as_mut().unwrap().project.ide.set_text(text.into()).unwrap();
     INPUT.with(|s| s.borrow_mut().entry(id).or_default().events.push(ViewportEvent::Close));
     d.frame();
     assert!(!d.app.vba.as_ref().unwrap().visible);
-    assert!(d.app.vba.as_ref().unwrap().ide.modules[0].dirty());
+    assert!(d.app.vba.as_ref().unwrap().project.ide.modules[0].dirty());
     assert_eq!(d.app.session.documents().len(), 1);
     COMMANDS.with(|s| {
         let c = s.borrow();
@@ -102,7 +102,7 @@ fn window_close_hides_editor_preserves_dirty_source_and_focuses_workbook() {
     assert!(d.app.run("file.close", json!({"force":true})).is_err());
     d.app.run("vba.open", json!({})).unwrap();
     assert_eq!(d.frame(), [id]);
-    assert_eq!(d.app.vba.as_ref().unwrap().ide.modules[0].text, text);
+    assert_eq!(d.app.vba.as_ref().unwrap().project.ide.modules[0].text, text);
 }
 #[test]
 fn embedded_launch_override_and_switching_share_one_project() {
@@ -110,13 +110,13 @@ fn embedded_launch_override_and_switching_share_one_project() {
     d.app.run("vba.open", json!({"separateWindow":false})).unwrap();
     assert!(!d.app.vba.as_ref().unwrap().separate_window);
     assert!(d.frame().is_empty());
-    let document = d.app.vba.as_ref().unwrap().bridge.document();
+    let document = d.app.vba.as_ref().unwrap().project.bridge.document();
     d.app.run("vba.open", json!({"separateWindow":true})).unwrap();
     assert_eq!(d.frame().len(), 1);
-    assert_eq!(d.app.vba.as_ref().unwrap().bridge.document(), document);
+    assert_eq!(d.app.vba.as_ref().unwrap().project.bridge.document(), document);
     d.app.run("vba.open", json!({"separateWindow":false})).unwrap();
     assert!(d.frame().is_empty());
-    assert_eq!(d.app.vba.as_ref().unwrap().bridge.document(), document);
+    assert_eq!(d.app.vba.as_ref().unwrap().project.bridge.document(), document);
 }
 #[test]
 fn rendering_a_running_editor_does_not_execute_an_additional_slice() {
@@ -125,7 +125,7 @@ fn rendering_a_running_editor_does_not_execute_an_additional_slice() {
     d.app.run("vba.run", json!({})).unwrap();
     // frame asserts that all workbook effects occur before child viewport rendering.
     assert_eq!(d.frame().len(), 1);
-    assert_eq!(d.app.vba.as_ref().unwrap().ide.mode(), gridcraft_vba::Mode::Running);
+    assert_eq!(d.app.vba.as_ref().unwrap().project.ide.mode(), gridcraft_vba::Mode::Running);
     assert!(!d.app.session.journal.is_empty());
     d.app.run("vba.reset", json!({})).unwrap();
 }

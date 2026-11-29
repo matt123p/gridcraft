@@ -16,7 +16,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.run("vba.open", json!({"source":gridcraft_vba::DEMO})).map_err(std::io::Error::other)?;
         if let Some(editor) = app.vba.as_mut() {
             let byte = gridcraft_vba::DEMO.find("Range(\"B1\")").ok_or("breakpoint not found")?;
-            editor.ide.toggle_breakpoint_at(byte)?;
+            editor.project.ide.toggle_breakpoint_at(byte)?;
         }
         app.run("vba.run", json!({})).map_err(std::io::Error::other)?;
         let mut h = egui_kittest::Harness::builder()
@@ -35,14 +35,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 app,
             );
         h.run_steps(10);
-        if h.state().vba.as_ref().is_none_or(|e| e.ide.mode() != gridcraft_vba::Mode::Break) {
+        if h.state().vba.as_ref().is_none_or(|e| e.project.ide.mode() != gridcraft_vba::Mode::Break) {
             return Err("expected real debugger break".into());
         }
         h.render()?.save(format!("{folder}/{name}.png"))?;
         let app = h.state_mut();
         app.run("vba.reset", json!({})).map_err(std::io::Error::other)?;
         if let Some(editor) = app.vba.as_mut() {
-            editor.ide.add_module("Functions.bas", "Public Function Triple(ByVal n As Double) As Double\nTriple = n * 3\nEnd Function\n")?;
+            editor.project.ide.add_module("Functions.bas", "Public Function Triple(ByVal n As Double) As Double\nTriple = n * 3\nEnd Function\n")?;
         }
         app.run("vba.assign", json!({"entry":"Main","at":"D4","caption":"Fill values"})).map_err(std::io::Error::other)?;
         app.run("vba.pin", json!({"entry":"Main"})).map_err(std::io::Error::other)?;

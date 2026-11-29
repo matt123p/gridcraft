@@ -183,13 +183,13 @@ fn native_drag_cut_delivers_change_events_for_source_and_destination() -> Result
     h.state_mut().run("vba.open", json!({}))?;
     {
         let editor = h.state_mut().vba.as_mut().ok_or("editor not opened")?;
-        editor.ide.add_document_module(
+        editor.project.ide.add_document_module(
             "Sheet1.cls",
             "Sheet1",
             "Attribute VB_Name = \"Sheet1\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print Target.Address\nEnd Sub\n",
         )?;
-        editor.bridge.configure(&mut editor.ide)?;
-        editor.bridge.consent(true);
+        editor.project.bridge.configure(&mut editor.project.ide)?;
+        editor.project.bridge.consent(true);
         // Keep the real workbook callback session, while allowing the test's pointer events to
         // reach the worksheet grid instead of the embedded editor pane.
         editor.visible = false;
@@ -207,13 +207,13 @@ fn native_drag_cut_delivers_change_events_for_source_and_destination() -> Result
     for _ in 0..100 {
         let app = h.state_mut();
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
-        if editor.ide.output().len() >= 2 {
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
+        if editor.project.ide.output().len() >= 2 {
             break;
         }
     }
     let editor = h.state().vba.as_ref().ok_or("editor closed")?;
-    assert_eq!(editor.ide.output().as_slice(), &["$A$2:$B$2".to_owned(), "$D$5:$E$5".to_owned()]);
+    assert_eq!(editor.project.ide.output().as_slice(), &["$A$2:$B$2".to_owned(), "$D$5:$E$5".to_owned()]);
     let sheet = h.state().session.active().ok_or("workbook missing")?.wb.active().ok_or("sheet missing")?;
     assert_eq!(sheet.value(CellRef::parse("A2").ok_or("invalid source cell")?), Value::Empty);
     assert_eq!(sheet.value(CellRef::parse("D5").ok_or("invalid target cell")?), Value::Number(1.0));

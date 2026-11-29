@@ -9,7 +9,7 @@ impl SheetApp {
     /// about.
     pub fn close_decision(&mut self, ctx: &egui::Context) -> CloseDecision {
         #[cfg(feature = "vba")]
-        if ctx.input(|i| i.viewport().close_requested()) && self.vba.as_ref().is_some_and(|e| e.ide.modules.iter().any(|m| m.dirty())) {
+        if ctx.input(|i| i.viewport().close_requested()) && self.vba.as_ref().is_some_and(|e| e.project.ide.modules.iter().any(|m| m.dirty())) {
             self.alert("VBA source has unsaved changes. Save source or explicitly discard it in the VBA editor before closing.".into());
             return CloseDecision::Hold;
         }

@@ -8,8 +8,12 @@ description = "GridCraft MCP server: JSON-RPC 2.0 over stdio, driving a running 
 [lints]
 workspace = true
 
+[features]
+vba = ["dep:gridcraft-vba"]
+
 [dependencies]
 craft-mcp-server = { workspace = true }
 gridcraft-engine = { workspace = true }
+gridcraft-vba = { path = "../vba", optional = true }
 serde_json = { workspace = true }
 log = { workspace = true }

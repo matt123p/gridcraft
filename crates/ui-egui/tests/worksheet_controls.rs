@@ -31,11 +31,11 @@ fn value(a: &SheetApp, cell: &str) -> Value {
 fn finish(a: &mut SheetApp) {
     for _ in 0..80 {
         gridcraft_ui_egui::vba::tick(a, &egui::Context::default());
-        if a.vba.as_ref().unwrap().ide.mode() == Mode::Completed {
+        if a.vba.as_ref().unwrap().project.ide.mode() == Mode::Completed {
             break;
         }
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().project.ide.diagnostics);
 }
 #[test]
 fn pointer_and_keyboard_activate_once_and_macro_sees_committed_link_and_caller() {
@@ -91,13 +91,13 @@ fn file_controls_are_inert_before_consent_and_qualified_targets_are_checked_befo
 fn break_reset_design_disabled_and_missing_owners_never_queue_a_second_click() {
     let (mut a, id) = app();
     let at = SOURCE.find("Range(\"D1\")").unwrap();
-    a.vba.as_mut().unwrap().ide.entry = "Hit".into();
-    a.vba.as_mut().unwrap().ide.toggle_breakpoint_at(at).unwrap();
+    a.vba.as_mut().unwrap().project.ide.entry = "Hit".into();
+    a.vba.as_mut().unwrap().project.ide.toggle_breakpoint_at(at).unwrap();
     a.run("vba.control", json!({"id":id})).unwrap();
     for _ in 0..15 {
         gridcraft_ui_egui::vba::tick(&mut a, &egui::Context::default());
     }
-    assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Break);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.mode(), Mode::Break);
     let before = a.session.doc().unwrap().wb.clone();
     assert!(a.run("vba.control", json!({"id":id})).is_err());
     assert_eq!(a.session.doc().unwrap().wb, before);
@@ -190,14 +190,14 @@ fn native_button_package_click_after_consent_and_paused_link_edits_use_current_s
     assert_eq!(value(h.state(), "D1"), Value::Number(1.));
     assert_eq!(value(h.state(), "D3"), Value::Text("ReportButton".into()));
     let editor = h.state_mut().vba.as_mut().unwrap();
-    editor.ide.entry = "Hit".into();
-    editor.ide.toggle_breakpoint_at(SOURCE.find("Range(\"D1\")").unwrap()).unwrap();
+    editor.project.ide.entry = "Hit".into();
+    editor.project.ide.toggle_breakpoint_at(SOURCE.find("Range(\"D1\")").unwrap()).unwrap();
     let check = json!(
         h.state().session.doc().unwrap().wb.sheet(0).unwrap().shapes.iter().find(|s| s.format.office_name.as_deref() == Some("Agree")).unwrap().id
     );
     h.state_mut().run("vba.control", json!({"id":check})).unwrap();
     h.run_steps(6);
-    assert_eq!(h.state().vba.as_ref().unwrap().ide.mode(), Mode::Break);
+    assert_eq!(h.state().vba.as_ref().unwrap().project.ide.mode(), Mode::Break);
     h.state_mut().run("cell.set", json!({"cell":"A1","input":"FALSE"})).unwrap();
     h.state_mut().run("vba.run", json!({})).unwrap();
     h.run_steps(12);

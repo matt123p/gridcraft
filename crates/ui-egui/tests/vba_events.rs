@@ -16,22 +16,22 @@ fn native_range_move_keeps_source_and_destination_change_events() -> Result<(), 
     let mut app = SheetApp::new(session, Default::default());
     app.run("vba.open", json!({}))?;
     let editor = app.vba.as_mut().ok_or("editor not opened")?;
-    editor.ide.add_document_module(
+    editor.project.ide.add_document_module(
         "Sheet1.cls",
         "SheetCode",
         "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print Target.Row\nEnd Sub\n",
     )?;
-    editor.bridge.configure(&mut editor.ide)?;
-    editor.bridge.consent(true);
+    editor.project.bridge.configure(&mut editor.project.ide)?;
+    editor.project.bridge.consent(true);
     app.run("range.move", json!({"range":"D3","to":"E5"}))?;
     for _ in 0..200 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
     }
     let sheet = app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?;
     assert_eq!(sheet.value(CellRef::parse("D3").ok_or("cell")?), Value::Empty);
     assert_eq!(sheet.value(CellRef::parse("E5").ok_or("cell")?), Value::Number(1.0));
-    assert_eq!(app.vba.as_ref().ok_or("editor")?.ide.output(), vec!["3", "5"]);
+    assert_eq!(app.vba.as_ref().ok_or("editor")?.project.ide.output(), vec!["3", "5"]);
     Ok(())
 }
 
@@ -46,21 +46,21 @@ fn committed_native_cell_edit_queues_worksheet_change() -> Result<(), Box<dyn st
     let mut app = SheetApp::new(session, Default::default());
     app.run("vba.open", json!({}))?;
     let editor = app.vba.as_mut().ok_or("editor not opened")?;
-    editor.ide.add_document_module(
+    editor.project.ide.add_document_module(
         "Sheet1.cls",
         "SheetCode",
         "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nApplication.EnableEvents = False\nMe.Range(\"A1\").Value2 = Target.Row\nEnd Sub\n",
     )?;
-    editor.bridge.configure(&mut editor.ide)?;
-    editor.bridge.consent(true);
+    editor.project.bridge.configure(&mut editor.project.ide)?;
+    editor.project.bridge.consent(true);
 
     app.run("cell.set", json!({"cell":"D5","input":"1"}))?;
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?.value(CellRef::new(4, 3)), Value::Number(1.0));
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?.value(CellRef::default()), Value::Empty);
     for _ in 0..100 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
-        if editor.ide.mode() == gridcraft_vba::Mode::Completed {
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
+        if editor.project.ide.mode() == gridcraft_vba::Mode::Completed {
             break;
         }
     }
@@ -79,24 +79,24 @@ fn direct_control_cell_edit_queues_worksheet_change() -> Result<(), Box<dyn std:
     let mut app = SheetApp::new(session, Default::default());
     app.run("vba.open", json!({}))?;
     let editor = app.vba.as_mut().ok_or("editor not opened")?;
-    editor.ide.add_document_module(
+    editor.project.ide.add_document_module(
         "Sheet1.cls",
         "SheetCode",
         "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print Target.Address\nEnd Sub\n",
     )?;
-    editor.bridge.configure(&mut editor.ide)?;
-    editor.bridge.consent(true);
+    editor.project.bridge.configure(&mut editor.project.ide)?;
+    editor.project.bridge.consent(true);
 
     let response = handle(&mut app, &egui::Context::default(), "engine.execute", &json!({"command":"cell.set","params":{"cell":"B3","input":"4"}}));
     assert!(matches!(response, Outcome::Done(value) if value["ok"] == true));
     for _ in 0..100 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
-        if editor.ide.output().len() == 1 {
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
+        if editor.project.ide.output().len() == 1 {
             break;
         }
     }
-    assert_eq!(app.vba.as_ref().ok_or("editor closed")?.ide.output().last().map(String::as_str), Some("$B$3"));
+    assert_eq!(app.vba.as_ref().ok_or("editor closed")?.project.ide.output().last().map(String::as_str), Some("$B$3"));
     Ok(())
 }
 
@@ -111,25 +111,25 @@ fn committed_cell_editor_edit_queues_worksheet_change() -> Result<(), Box<dyn st
     let mut app = SheetApp::new(session, Default::default());
     app.run("vba.open", json!({}))?;
     let editor = app.vba.as_mut().ok_or("editor not opened")?;
-    editor.ide.add_document_module(
+    editor.project.ide.add_document_module(
         "Sheet1.cls",
         "SheetCode",
         "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print Target.Address\nEnd Sub\n",
     )?;
-    editor.bridge.configure(&mut editor.ide)?;
-    editor.bridge.consent(true);
+    editor.project.bridge.configure(&mut editor.project.ide)?;
+    editor.project.bridge.consent(true);
 
     app.begin_edit(Some("7".into()), false);
     assert!(app.commit_edit(0, 0, false, false));
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?.value(CellRef::default()), Value::Number(7.0));
     for _ in 0..100 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
-        if editor.ide.output().len() == 1 {
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
+        if editor.project.ide.output().len() == 1 {
             break;
         }
     }
-    let output = app.vba.as_ref().ok_or("editor closed")?.ide.output();
+    let output = app.vba.as_ref().ok_or("editor closed")?.project.ide.output();
     assert_eq!(output.last().map(String::as_str), Some("$A$1"));
     Ok(())
 }
@@ -145,21 +145,21 @@ fn native_edit_stays_committed_when_the_event_queue_is_full() -> Result<(), Box<
     let mut app = SheetApp::new(session, Default::default());
     app.run("vba.open", json!({}))?;
     let editor = app.vba.as_mut().ok_or("editor not opened")?;
-    editor.ide.add_document_module(
+    editor.project.ide.add_document_module(
         "Sheet1.cls",
         "SheetCode",
         "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print Target.Row\nEnd Sub\n",
     )?;
-    editor.bridge.configure(&mut editor.ide)?;
-    editor.bridge.consent(true);
+    editor.project.bridge.configure(&mut editor.project.ide)?;
+    editor.project.bridge.consent(true);
     for row in 0..256 {
-        editor.bridge.notify_sheet_change(&app.session, 0, gridcraft_engine::core::RangeRef::cell(CellRef::new(row, 0)))?;
+        editor.project.bridge.notify_sheet_change(&app.session, 0, gridcraft_engine::core::RangeRef::cell(CellRef::new(row, 0)))?;
     }
 
     app.run("cell.set", json!({"cell":"D5","input":"8"}))?;
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?.value(CellRef::new(4, 3)), Value::Number(8.0));
     let editor = app.vba.as_ref().ok_or("editor closed")?;
-    assert!(editor.ide.messages.last().is_some_and(|message| message.contains("worksheet event budget exceeded")));
+    assert!(editor.project.ide.messages.last().is_some_and(|message| message.contains("worksheet event budget exceeded")));
     Ok(())
 }
 
@@ -175,13 +175,13 @@ fn native_bulk_content_commands_notify_their_committed_ranges() -> Result<(), Bo
     app.run("vba.open", json!({}))?;
     {
         let editor = app.vba.as_mut().ok_or("editor not opened")?;
-        editor.ide.add_document_module(
+        editor.project.ide.add_document_module(
             "Sheet1.cls",
             "SheetCode",
             "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print Target.Address\nEnd Sub\n",
         )?;
-        editor.bridge.configure(&mut editor.ide)?;
-        editor.bridge.consent(true);
+        editor.project.bridge.configure(&mut editor.project.ide)?;
+        editor.project.bridge.consent(true);
     }
     // Seed source ranges outside SheetApp::run so each assertion observes only its target command.
     app.session.execute("range.setValues", json!({"range":"C1","values":[[3],[4]]}))?;
@@ -218,18 +218,18 @@ fn native_bulk_content_commands_notify_their_committed_ranges() -> Result<(), Bo
         app.run(command, params)?;
         for _ in 0..100 {
             let editor = app.vba.as_mut().ok_or("editor closed")?;
-            editor.bridge.tick(&mut app.session, &mut editor.ide)?;
-            if editor.ide.output().len() > expected_outputs {
+            editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
+            if editor.project.ide.output().len() > expected_outputs {
                 break;
             }
         }
         let editor = app.vba.as_ref().ok_or("editor closed")?;
         expected_outputs += 1;
-        assert_eq!(editor.ide.output().len(), expected_outputs, "{command} did not deliver exactly one event");
-        assert_eq!(editor.ide.output().last().map(String::as_str), Some(expected_target), "{command}");
+        assert_eq!(editor.project.ide.output().len(), expected_outputs, "{command} did not deliver exactly one event");
+        assert_eq!(editor.project.ide.output().last().map(String::as_str), Some(expected_target), "{command}");
     }
     app.run("data.removeDuplicates", json!({"range":"U1:U2"}))?;
     app.run("home.numberFormat", json!({"range":"A1","format":"0.00"}))?;
-    assert_eq!(app.vba.as_ref().ok_or("editor closed")?.ide.output().len(), expected_outputs, "no-op and format-only edits must not notify");
+    assert_eq!(app.vba.as_ref().ok_or("editor closed")?.project.ide.output().len(), expected_outputs, "no-op and format-only edits must not notify");
     Ok(())
 }

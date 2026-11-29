@@ -186,16 +186,19 @@ impl Args {
 // ---------------------------------------------------------------- helpers
 
 fn exec(s: &mut Session, id: &str, params: Value) -> Result<Value, String> {
-    let r = s.execute_headless(id, params).map_err(|e| e.to_string());
+    let result = s.execute_headless(id, params).map_err(|e| e.to_string())?;
+    report_open_warnings(id, &result);
+    Ok(result)
+}
+
+fn report_open_warnings(id: &str, result: &Value) {
     if id == "file.open"
-        && let Ok(value) = &r
-        && let Some(warnings) = value.get("warnings").and_then(Value::as_array)
+        && let Some(warnings) = result.get("warnings").and_then(Value::as_array)
     {
         for warning in warnings.iter().filter_map(Value::as_str) {
             eprintln!("Warning: {warning}");
         }
     }
-    r
 }
 
 fn open(path: &str) -> Result<Session, String> {
@@ -447,7 +450,7 @@ fn parse_command(text: &str) -> Result<Option<(String, Value)>, String> {
 fn run(args: &[String]) -> Result<(), String> {
     let a = Args::parse(args, &["in", "sample", "cmd", "script", "out", "print", "sheet"], &["quiet", "csv", "formulas"])?;
     a.no_extra(0)?;
-    let mut s = match (a.opt("in"), a.opt("sample")) {
+    let session = match (a.opt("in"), a.opt("sample")) {
         (Some(_), Some(_)) => return Err("give --in or --sample, not both".into()),
         (Some(p), None) => open(p)?,
         (None, Some(name)) => {
@@ -457,6 +460,7 @@ fn run(args: &[String]) -> Result<(), String> {
         }
         (None, None) => blank(),
     };
+    let mut headless = gridcraft_mcp::Headless::with_session(session);
     let quiet = a.has("quiet");
     let mut step = 0usize;
     for (name, value) in &a.opts {
@@ -476,20 +480,21 @@ fn run(args: &[String]) -> Result<(), String> {
         };
         for (id, p, origin) in cmds {
             step += 1;
-            let r = exec(&mut s, &id, p).map_err(|e| format!("step {step} ({origin}, {id}): {e}"))?;
+            let r = headless.execute(gridcraft_engine::Target::Active, &id, p).map_err(|e| format!("step {step} ({origin}, {id}): {e}"))?;
+            report_open_warnings(&id, &r);
             if !quiet && !r.is_null() {
                 outln!("{}", serde_json::to_string(&json!({"command": id, "result": r})).unwrap_or_default());
             }
         }
     }
     if let Some(out) = a.opt("out") {
-        let r = exec(&mut s, "file.save", json!({"path": out}))?;
+        let r = exec(&mut headless.session, "file.save", json!({"path": out}))?;
         eprintln!("wrote {out} ({} bytes)", r["bytes"]);
     }
     for (name, range) in &a.opts {
         if name == "print" {
             let range = if range.is_empty() || range == "used" { None } else { Some(range.as_str()) };
-            print_range(&mut s, range, a.opt("sheet"), a.has("formulas"), a.has("csv"))?;
+            print_range(&mut headless.session, range, a.opt("sheet"), a.has("formulas"), a.has("csv"))?;
         }
     }
     Ok(())
@@ -498,9 +503,9 @@ fn run(args: &[String]) -> Result<(), String> {
 fn commands(args: &[String]) -> Result<(), String> {
     let a = Args::parse(args, &["search"], &["json"])?;
     let q = a.opt("search").or(a.positional.first().map(String::as_str)).map(str::to_ascii_lowercase);
-    let s = Session::new();
-    let list: Vec<_> = s
-        .commands()
+    let headless = gridcraft_mcp::Headless::with_session(Session::new());
+    let list: Vec<_> = headless
+        .command_info()
         .into_iter()
         .filter(|c| {
             q.as_ref().is_none_or(|q| {

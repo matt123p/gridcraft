@@ -13,6 +13,9 @@ workspace = true
 name = "gridcraft-cli"
 path = "src/main.rs"
 
+[features]
+vba = ["gridcraft-mcp/vba"]
+
 [dependencies]
 gridcraft-sandbox = { workspace = true }
 gridcraft-engine = { workspace = true }

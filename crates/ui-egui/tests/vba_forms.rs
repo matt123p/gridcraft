@@ -79,17 +79,17 @@ fn imported_native_form_runs_textbox_and_button_callbacks_on_the_workbook_host()
     let form_id = app
         .vba
         .as_ref()
-        .and_then(|editor| editor.ide.modules.iter().find(|module| editor.ide.form(module.id).is_some()))
+        .and_then(|editor| editor.project.ide.modules.iter().find(|module| editor.project.ide.form(module.id).is_some()))
         .map(|module| module.id)
         .ok_or("imported form missing from embedded IDE")?;
-    assert_eq!(app.vba.as_ref().and_then(|editor| editor.ide.form(form_id)).map(|designer| designer.form().name.as_str()), Some("M5Form"));
+    assert_eq!(app.vba.as_ref().and_then(|editor| editor.project.ide.form(form_id)).map(|designer| designer.form().name.as_str()), Some("M5Form"));
 
     dispatch_form(&mut app, FormCommand::Run(form_id, true))?;
     settle(&mut app)?;
     let editor = app.vba.as_ref().ok_or("editor closed")?;
-    assert_eq!(editor.ide.mode(), gridcraft_vba::Mode::Waiting, "{:?}", editor.ide.diagnostics);
-    assert!(editor.ide.form_visible(form_id), "{:?}", editor.ide.diagnostics);
-    assert!(editor.ide.form_is_modal(form_id), "{:?}", editor.ide.diagnostics);
+    assert_eq!(editor.project.ide.mode(), gridcraft_vba::Mode::Waiting, "{:?}", editor.project.ide.diagnostics);
+    assert!(editor.project.ide.form_visible(form_id), "{:?}", editor.project.ide.diagnostics);
+    assert!(editor.project.ide.form_is_modal(form_id), "{:?}", editor.project.ide.diagnostics);
     dispatch_form(&mut app, FormCommand::Event(form_id, Some(1), Some("hello".into())))?;
     settle(&mut app)?;
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?.value(CellRef::new(0, 0)), Value::Number(5.0));
@@ -97,37 +97,37 @@ fn imported_native_form_runs_textbox_and_button_callbacks_on_the_workbook_host()
     settle(&mut app)?;
     for _ in 0..20 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        if editor.ide.mode() == gridcraft_vba::Mode::Completed {
+        if editor.project.ide.mode() == gridcraft_vba::Mode::Completed {
             break;
         }
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
     }
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet missing")?.value(CellRef::new(1, 0)), Value::Number(42.0));
     let editor = app.vba.as_ref().ok_or("editor closed")?;
-    assert!(!editor.ide.form_visible(form_id), "{:?}", editor.ide.diagnostics);
-    assert!(!editor.ide.form_is_modal(form_id), "{:?}", editor.ide.diagnostics);
-    assert_eq!(app.vba.as_ref().map(|editor| editor.ide.mode()), Some(gridcraft_vba::Mode::Completed));
+    assert!(!editor.project.ide.form_visible(form_id), "{:?}", editor.project.ide.diagnostics);
+    assert!(!editor.project.ide.form_is_modal(form_id), "{:?}", editor.project.ide.diagnostics);
+    assert_eq!(app.vba.as_ref().map(|editor| editor.project.ide.mode()), Some(gridcraft_vba::Mode::Completed));
     let editor = app.vba.as_mut().ok_or("editor closed")?;
-    editor.bridge.finish(&mut app.session)?;
-    assert!(!app.session.in_group(editor.bridge.document()));
+    editor.project.bridge.finish(&mut app.session)?;
+    assert!(!app.session.in_group(editor.project.bridge.document()));
 
     app.run("vba.reset", json!({})).map_err(std::io::Error::other)?;
     dispatch_form(&mut app, FormCommand::Run(form_id, true))?;
     settle(&mut app)?;
-    assert!(app.vba.as_ref().is_some_and(|editor| editor.ide.form_is_modal(form_id)));
+    assert!(app.vba.as_ref().is_some_and(|editor| editor.project.ide.form_is_modal(form_id)));
     dispatch_form(&mut app, FormCommand::Event(form_id, None, None))?;
     settle(&mut app)?;
     for _ in 0..20 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        if editor.ide.mode() == gridcraft_vba::Mode::Completed {
+        if editor.project.ide.mode() == gridcraft_vba::Mode::Completed {
             break;
         }
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
     }
     let editor = app.vba.as_ref().ok_or("editor closed")?;
-    assert_eq!(editor.ide.mode(), gridcraft_vba::Mode::Completed, "{:?}", editor.ide.diagnostics);
-    assert!(!editor.ide.form_visible(form_id));
-    assert!(!editor.ide.form_is_modal(form_id));
+    assert_eq!(editor.project.ide.mode(), gridcraft_vba::Mode::Completed, "{:?}", editor.project.ide.diagnostics);
+    assert!(!editor.project.ide.form_visible(form_id));
+    assert!(!editor.project.ide.form_is_modal(form_id));
 
     fs::remove_dir_all(dir)?;
     Ok(())
@@ -135,18 +135,18 @@ fn imported_native_form_runs_textbox_and_button_callbacks_on_the_workbook_host()
 
 fn dispatch_form(app: &mut SheetApp, command: FormCommand) -> R {
     let editor = app.vba.as_mut().ok_or("editor closed")?;
-    let mut host = editor.bridge.host(&mut app.session);
-    vba_ui_egui::apply(&mut editor.ide, Command::Form(command), &mut host)?;
+    let mut host = editor.project.bridge.host(&mut app.session);
+    vba_ui_egui::apply(&mut editor.project.ide, Command::Form(command), &mut host)?;
     Ok(())
 }
 
 fn settle(app: &mut SheetApp) -> R {
     for _ in 0..1000 {
         let editor = app.vba.as_mut().ok_or("editor closed")?;
-        if editor.ide.mode() != gridcraft_vba::Mode::Running {
+        if editor.project.ide.mode() != gridcraft_vba::Mode::Running {
             return Ok(());
         }
-        editor.bridge.tick(&mut app.session, &mut editor.ide)?;
+        editor.project.bridge.tick(&mut app.session, &mut editor.project.ide)?;
     }
     Err("form execution exceeded the acceptance tick budget".into())
 }
@@ -159,22 +159,25 @@ fn form_launch_and_instance_callbacks_require_workbook_execution_consent() -> R 
     let mut app = SheetApp::new(session, Services::default());
     app.run("vba.open", json!({})).map_err(std::io::Error::other)?;
     let editor = app.vba.as_mut().ok_or("editor")?;
-    let id = editor.ide.add_form("GuardForm")?;
-    editor.ide.set_text("Private Sub UserForm_QueryClose(Cancel As Integer,CloseMode As Integer)\nDebug.Print \"executed\"\nEnd Sub".into())?;
+    let id = editor.project.ide.add_form("GuardForm")?;
+    editor
+        .project
+        .ide
+        .set_text("Private Sub UserForm_QueryClose(Cancel As Integer,CloseMode As Integer)\nDebug.Print \"executed\"\nEnd Sub".into())?;
     assert!(gridcraft_ui_egui::vba::dispatch_editor_command(editor, &mut app.session, Command::Form(FormCommand::Run(id, false))).is_err());
-    assert!(editor.ide.output().is_empty());
-    editor.bridge.consent(true);
+    assert!(editor.project.ide.output().is_empty());
+    editor.project.bridge.consent(true);
     gridcraft_ui_egui::vba::dispatch_editor_command(editor, &mut app.session, Command::Form(FormCommand::Run(id, false)))?;
     settle(&mut app)?;
     let editor = app.vba.as_mut().ok_or("editor")?;
-    let instance = *editor.ide.form_instances()?.first().ok_or("form instance")?;
-    editor.bridge.consent(false);
+    let instance = *editor.project.ide.form_instances()?.first().ok_or("form instance")?;
+    editor.project.bridge.consent(false);
     assert!(
         gridcraft_ui_egui::vba::dispatch_editor_command(editor, &mut app.session, Command::Form(FormCommand::InstanceEvent(instance, None, None)))
             .is_err()
     );
-    assert!(editor.ide.output().is_empty());
-    assert!(editor.ide.form_instance_visible(instance));
+    assert!(editor.project.ide.output().is_empty());
+    assert!(editor.project.ide.form_instance_visible(instance));
     Ok(())
 }
 
@@ -199,17 +202,17 @@ fn native_refedit_uses_authorized_sheet_selection_and_cancels_on_trust_loss() ->
     );
     let export = String::from_utf8(native_fixture::export())?.replace(native_fixture::SOURCE, &source);
     let editor = app.vba.as_mut().ok_or("editor")?;
-    let id = editor.ide.import_native_form_export(
+    let id = editor.project.ide.import_native_form_export(
         "NativeForm.frm",
         export.as_bytes(),
         1252,
         &[NativeFormResource { name: "NativeForm.frx".into(), bytes: native_fixture::refedit_companion() }],
     )?;
-    let original = editor.ide.native_form(id).ok_or("native")?.clone();
+    let original = editor.project.ide.native_form(id).ok_or("native")?.clone();
     app.run("vba.trust", json!({"allow":true})).map_err(std::io::Error::other)?;
     app.run("vba.run", json!({"entry":"Main"})).map_err(std::io::Error::other)?;
     settle(&mut app)?;
-    let f = *app.vba.as_ref().ok_or("editor")?.ide.form_instances()?.first().ok_or("instance")?;
+    let f = *app.vba.as_ref().ok_or("editor")?.project.ide.form_instances()?.first().ok_or("instance")?;
     {
         let editor = app.vba.as_mut().ok_or("editor")?;
         gridcraft_ui_egui::vba::dispatch_editor_command(editor, &mut app.session, Command::Form(FormCommand::InstanceDrop(f, 12, true)))?;
@@ -221,16 +224,16 @@ fn native_refedit_uses_authorized_sheet_selection_and_cancels_on_trust_loss() ->
     app.logic(&ctx);
     settle(&mut app)?;
     let editor = app.vba.as_ref().ok_or("editor")?;
-    assert_eq!(editor.ide.form_instance_field(f, Some(12), "VbaText")?, VbaValue::String(VbaString::from_utf8("Sheet1!$B$2:$C$4")?));
-    assert_eq!(editor.ide.output(), vec!["initialized", "Sheet1!$B$2:$C$4"]);
-    assert_eq!(editor.ide.form_range_selection()?, Some((f, 12)));
-    assert_eq!(editor.ide.native_form(id), Some(&original));
+    assert_eq!(editor.project.ide.form_instance_field(f, Some(12), "VbaText")?, VbaValue::String(VbaString::from_utf8("Sheet1!$B$2:$C$4")?));
+    assert_eq!(editor.project.ide.output(), vec!["initialized", "Sheet1!$B$2:$C$4"]);
+    assert_eq!(editor.project.ide.form_range_selection()?, Some((f, 12)));
+    assert_eq!(editor.project.ide.native_form(id), Some(&original));
     assert!(app.run("cell.set", json!({"cell":"B1","input":"99"})).is_err());
     assert_eq!(app.session.doc()?.wb.sheet(0).ok_or("sheet")?.value(CellRef::new(0, 0)), Value::Number(16.));
     app.run("selection.set", json!({"range":"D5,E6"})).map_err(std::io::Error::other)?;
     app.logic(&ctx);
     settle(&mut app)?;
-    assert_eq!(app.vba.as_ref().ok_or("editor")?.ide.output().last().map(String::as_str), Some("Sheet1!$D$5,Sheet1!$E$6"));
+    assert_eq!(app.vba.as_ref().ok_or("editor")?.project.ide.output().last().map(String::as_str), Some("Sheet1!$D$5,Sheet1!$E$6"));
     use egui_kittest::kittest::Queryable;
     app.run("vba.return", json!({})).map_err(std::io::Error::other)?;
     app.use_prepared_fonts();
@@ -250,10 +253,10 @@ fn native_refedit_uses_authorized_sheet_selection_and_cancels_on_trust_loss() ->
     h.run_steps(6);
     h.get_by_label("Restore dialog").click();
     h.run_steps(8);
-    assert_eq!(h.state().vba.as_ref().ok_or("editor")?.ide.form_range_selection()?, None);
+    assert_eq!(h.state().vba.as_ref().ok_or("editor")?.project.ide.form_range_selection()?, None);
     h.get_by_label("Select range").click();
     h.run_steps(8);
-    assert_eq!(h.state().vba.as_ref().ok_or("editor")?.ide.form_range_selection()?, Some((f, 12)));
+    assert_eq!(h.state().vba.as_ref().ok_or("editor")?.project.ide.form_range_selection()?, Some((f, 12)));
     // Real worksheet pointer input must reach the same canonical RefEdit value.
     let a = h.state();
     let sh = a.session.doc()?.wb.active().ok_or("sheet")?;
@@ -264,7 +267,7 @@ fn native_refedit_uses_authorized_sheet_selection_and_cancels_on_trust_loss() ->
         h.run_steps(4);
     }
     assert_eq!(
-        h.state().vba.as_ref().ok_or("editor")?.ide.form_instance_field(f, Some(12), "VbaText")?,
+        h.state().vba.as_ref().ok_or("editor")?.project.ide.form_instance_field(f, Some(12), "VbaText")?,
         VbaValue::String(VbaString::from_utf8("Sheet1!$F$8")?)
     );
     h.key_press(egui::Key::F2);
@@ -279,8 +282,8 @@ fn native_refedit_uses_authorized_sheet_selection_and_cancels_on_trust_loss() ->
     h.state_mut().run("vba.trust", json!({"allow":false})).map_err(std::io::Error::other)?;
     h.run_steps(4);
     let editor = h.state().vba.as_ref().ok_or("editor")?;
-    assert_eq!(editor.ide.form_range_selection()?, None);
-    assert_eq!(editor.ide.native_form(id), Some(&original));
+    assert_eq!(editor.project.ide.form_range_selection()?, None);
+    assert_eq!(editor.project.ide.native_form(id), Some(&original));
     Ok(())
 }
 
@@ -301,17 +304,17 @@ fn native_bound_widgets_write_cells_and_refresh_from_sheet_commands() -> R {
     let mut app = SheetApp::new(session, Services::default());
     app.run("vba.open", json!({"source":"Sub Main()\nNativeForm.Show 0\nEnd Sub"})).map_err(std::io::Error::other)?;
     let editor = app.vba.as_mut().ok_or("editor")?;
-    let id = editor.ide.import_native_form_export(
+    let id = editor.project.ide.import_native_form_export(
         "NativeForm.frm",
         &native_fixture::export(),
         1252,
         &[NativeFormResource { name: "NativeForm.frx".into(), bytes: native_fixture::binding_companion() }],
     )?;
-    let original = editor.ide.native_form(id).ok_or("native")?.clone();
+    let original = editor.project.ide.native_form(id).ok_or("native")?.clone();
     app.run("vba.trust", json!({"allow":true})).map_err(std::io::Error::other)?;
     app.run("vba.run", json!({"entry":"Main"})).map_err(std::io::Error::other)?;
     settle(&mut app)?;
-    let f = *app.vba.as_ref().ok_or("editor")?.ide.form_instances()?.first().ok_or("instance")?;
+    let f = *app.vba.as_ref().ok_or("editor")?.project.ide.form_instances()?.first().ok_or("instance")?;
     app.run("vba.return", json!({})).map_err(std::io::Error::other)?;
     app.use_prepared_fonts();
     let snapshot = std::env::var("GRIDCRAFT_BINDING_SNAPSHOT").ok();
@@ -350,8 +353,8 @@ fn native_bound_widgets_write_cells_and_refresh_from_sheet_commands() -> R {
     h.state_mut().run("cell.set", json!({"cell":"B2","input":"updated"})).map_err(std::io::Error::other)?;
     h.run_steps(60);
     let editor = h.state().vba.as_ref().ok_or("editor")?;
-    assert_eq!(editor.ide.form_instance_field(f, Some(12), "VbaText")?, VbaValue::String(VbaString::from_utf8("external")?));
-    assert_eq!(editor.ide.native_form(id), Some(&original));
+    assert_eq!(editor.project.ide.form_instance_field(f, Some(12), "VbaText")?, VbaValue::String(VbaString::from_utf8("external")?));
+    assert_eq!(editor.project.ide.native_form(id), Some(&original));
     assert!(h.query_by_label("List1 row 1: updated | B").is_some());
     if let Some(path) = snapshot {
         h.render()?.save(path)?;
@@ -360,7 +363,7 @@ fn native_bound_widgets_write_cells_and_refresh_from_sheet_commands() -> R {
     h.state_mut().run("cell.set", json!({"cell":"A1","input":"deferred"})).map_err(std::io::Error::other)?;
     h.run_steps(10);
     assert_eq!(
-        h.state().vba.as_ref().ok_or("editor")?.ide.form_instance_field(f, Some(12), "VbaText")?,
+        h.state().vba.as_ref().ok_or("editor")?.project.ide.form_instance_field(f, Some(12), "VbaText")?,
         VbaValue::String(VbaString::from_utf8("external")?)
     );
     Ok(())
@@ -385,7 +388,7 @@ fn native_document_click_waits_for_deactivate_continue_and_reset_discards_it() -
         );
         let export = String::from_utf8(native_fixture::export())?.replace(native_fixture::SOURCE, &code);
         let editor = app.vba.as_mut().ok_or("editor")?;
-        editor.ide.import_native_form_export(
+        editor.project.ide.import_native_form_export(
             "NativeForm.frm",
             export.as_bytes(),
             1252,
@@ -449,10 +452,10 @@ fn native_document_click_waits_for_deactivate_continue_and_reset_discards_it() -
         for _ in 0..40 {
             step(&mut app, vec![]);
         }
-        assert_eq!(app.vba.as_ref().ok_or("editor")?.ide.mode(), gridcraft_vba::Mode::Break);
+        assert_eq!(app.vba.as_ref().ok_or("editor")?.project.ide.mode(), gridcraft_vba::Mode::Break);
         assert_eq!(app.session.doc()?.selection.current(), before);
         assert_eq!(app.session.doc()?.wb.active().ok_or("sheet")?.value(CellRef::default()), Value::Empty);
-        assert_eq!(app.vba.as_ref().ok_or("editor")?.ide.output(), if prefix { vec!["press", "change"] } else { vec!["deactivated"] });
+        assert_eq!(app.vba.as_ref().ok_or("editor")?.project.ide.output(), if prefix { vec!["press", "change"] } else { vec!["deactivated"] });
         app.run(if reset { "vba.reset" } else { "vba.run" }, json!({})).map_err(std::io::Error::other)?;
         for _ in 0..90 {
             step(&mut app, vec![]);
@@ -464,7 +467,7 @@ fn native_document_click_waits_for_deactivate_continue_and_reset_discards_it() -
             assert_ne!(app.session.doc()?.selection.current(), before);
             assert_eq!(app.session.doc()?.wb.active().ok_or("sheet")?.value(CellRef::default()), Value::Number(42.));
             assert_eq!(
-                app.vba.as_ref().ok_or("editor")?.ide.output(),
+                app.vba.as_ref().ok_or("editor")?.project.ide.output(),
                 if prefix { vec!["press", "change", "deactivated", "z"] } else { vec!["deactivated"] }
             );
             if let Ok(path) = std::env::var("GRIDCRAFT_DOCUMENT_SNAPSHOT") {
@@ -506,7 +509,7 @@ fn native_package_copy_command_writes_edited_forms_without_acknowledging_origina
     app.run("vba.open", json!({"project":true}))?;
     let editor = app.vba.as_mut().ok_or("editor")?;
     let source = native_fixture::SOURCE.replace("initialized", "UI saved");
-    editor.ide.set_text(source.clone())?;
+    editor.project.ide.set_text(source.clone())?;
     assert!(app.run("vba.exportNativePackage", json!({}))?.get("exported").and_then(|v| v.as_bool()).unwrap_or(false));
     let (back, _) = gridcraft_xlsx::read_xlsx(&std::fs::read(&path)?)?;
     let mut reopened = Session::new();
@@ -514,7 +517,7 @@ fn native_package_copy_command_writes_edited_forms_without_acknowledging_origina
     let bridge = gridcraft_vba::Bridge::new(&reopened)?;
     let decoded = bridge.import_project(&reopened)?;
     assert_eq!(decoded.active_module().ok_or("native module")?.text, source);
-    assert!(app.vba.as_ref().ok_or("editor")?.ide.active_module().ok_or("source")?.dirty());
+    assert!(app.vba.as_ref().ok_or("editor")?.project.ide.active_module().ok_or("source")?.dirty());
     assert_eq!(app.session.doc()?.wb.vba_project.as_deref().map(Vec::as_slice), Some(original.as_slice()));
     std::fs::remove_file(path)?;
     Ok(())

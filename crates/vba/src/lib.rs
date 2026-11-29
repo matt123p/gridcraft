@@ -38,6 +38,7 @@ mod page_break_api;
 mod page_setup_api;
 mod permission_api;
 mod print_api;
+mod project_host;
 mod protection_api;
 mod ranges;
 mod references;
@@ -48,6 +49,7 @@ mod table_api;
 mod types;
 mod values;
 mod whatif_api;
+pub use project_host::{HeadlessVba, WorkbookProject};
 pub mod worksheet;
 
 use gridcraft_engine::core::RangeRef;

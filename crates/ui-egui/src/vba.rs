@@ -6,7 +6,7 @@ mod refedit;
 use crate::{SheetApp, theme};
 use gridcraft_vba::worksheet::{Functions, Project};
 use gridcraft_vba::{
-    Action, Bridge, Ide, LifecycleEvent, LifecycleEventBatch, LifecyclePrompt, Mode, PromptRequest, PromptResponse, PromptServices,
+    Action, Ide, LifecycleEvent, LifecycleEventBatch, LifecyclePrompt, Mode, PromptRequest, PromptResponse, PromptServices, WorkbookProject,
     vba_ide::HostRequest,
 };
 use serde_json::{Value as Json, json};
@@ -14,8 +14,7 @@ use std::sync::{Arc, atomic::Ordering};
 use vba_ui_egui::{Command, EditorUi, Theme};
 
 pub struct Editor {
-    pub ide: Ide,
-    pub bridge: Bridge,
+    pub project: WorkbookProject,
     pub view: EditorUi,
     pub visible: bool,
     confirm_close: bool,
@@ -61,18 +60,6 @@ fn placement(app: &SheetApp, p: &Json) -> Result<bool> {
         Some(_) => Err("separateWindow must be true or false".into()),
     }
 }
-fn navigate(editor: &mut Editor, entry: &str) -> Result<()> {
-    for (index, module) in editor.ide.modules.iter_mut().enumerate() {
-        if let Some(p) = module.procedures.iter().find(|p| p.name.eq_ignore_ascii_case(entry)) {
-            editor.ide.active = index;
-            module.caret = p.start;
-            editor.ide.entry = p.name.clone();
-            return Ok(());
-        }
-    }
-    Err("No such VBA procedure".into())
-}
-
 /// One immediate native viewport, rendered once by the desktop shell after workbook windows.
 /// Execution still advances only in the parent SheetApp::logic; no second VM or host is created.
 #[cfg(all(feature = "vba-window", not(target_arch = "wasm32")))]
@@ -80,11 +67,12 @@ pub fn show_desktop(app: &mut SheetApp, ctx: &egui::Context, owner: egui::Viewpo
     let Some(editor) = app.vba.as_mut().filter(|e| {
         e.visible
             && e.separate_window
-            && (e.ide.form_range_selection().ok().flatten().is_none() || matches!(e.ide.mode(), Mode::Break | Mode::Stale | Mode::Failed))
+            && (e.project.ide.form_range_selection().ok().flatten().is_none()
+                || matches!(e.project.ide.mode(), Mode::Break | Mode::Stale | Mode::Failed))
     }) else {
         return;
     };
-    let id = egui::ViewportId::from_hash_of(("gridcraft-vba-editor", editor.bridge.document()));
+    let id = egui::ViewportId::from_hash_of(("gridcraft-vba-editor", editor.project.bridge.document()));
     let focus = editor.focus_window;
     if focus {
         editor.owner_viewport = owner;
@@ -93,7 +81,7 @@ pub fn show_desktop(app: &mut SheetApp, ctx: &egui::Context, owner: egui::Viewpo
     let return_to = editor.owner_viewport;
     let title = format!(
         "{} — Visual Basic",
-        app.session.documents().iter().find(|d| d.uid == editor.bridge.document()).map(|d| d.title.as_str()).unwrap_or("GridCraft")
+        app.session.documents().iter().find(|d| d.uid == editor.project.bridge.document()).map(|d| d.title.as_str()).unwrap_or("GridCraft")
     );
     ctx.show_viewport_immediate(
         id,
@@ -116,7 +104,7 @@ pub fn show_desktop(app: &mut SheetApp, ctx: &egui::Context, owner: egui::Viewpo
             if app.vba.as_ref().is_none_or(|e| !e.visible) {
                 ctx.send_viewport_cmd_to(return_to, egui::ViewportCommand::Focus);
             }
-            if app.vba.as_ref().is_some_and(|e| matches!(e.ide.mode(), Mode::Running | Mode::Waiting)) {
+            if app.vba.as_ref().is_some_and(|e| matches!(e.project.ide.mode(), Mode::Running | Mode::Waiting)) {
                 ctx.request_repaint();
                 ctx.request_repaint_of(egui::ViewportId::ROOT);
             }
@@ -153,8 +141,8 @@ pub fn commands(app: &SheetApp) -> Vec<Json> {
     ] {
         let enabled = app.vba.as_ref().is_some_and(|e| {
             action.is_none_or(|a| {
-                e.ide.enabled(a)
-                    && (!matches!(a, Action::Run | Action::StepInto | Action::StepOver | Action::StepOut) || e.bridge.permitted(&app.session))
+                e.project.ide.enabled(a)
+                    && (!matches!(a, Action::Run | Action::StepInto | Action::StepOver | Action::StepOut) || e.project.bridge.permitted(&app.session))
             })
         });
         let enabled = if id == "vba.control" {
@@ -162,7 +150,7 @@ pub fn commands(app: &SheetApp) -> Vec<Json> {
                 && app
                     .vba
                     .as_ref()
-                    .is_none_or(|e| !e.design_mode && !matches!(e.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale))
+                    .is_none_or(|e| !e.design_mode && !matches!(e.project.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale))
         } else {
             enabled
         };
@@ -191,7 +179,7 @@ pub fn before_command(app: &mut SheetApp, id: &str, params: &Json) -> Result<boo
     refedit::before_command(editor, id)?;
     if id == "ui.dialog.cancel" && editor.pending_prompt.as_ref().is_some_and(|p| matches!(p.prompt, LifecyclePrompt::SaveChanges { .. })) {
         let token = editor.pending_prompt.as_ref().map(|p| p.token).ok_or("missing save prompt")?;
-        editor.bridge.respond_to_prompt(token, PromptResponse::Cancel).map_err(|e| e.description)?;
+        editor.project.bridge.respond_to_prompt(token, PromptResponse::Cancel).map_err(|e| e.description)?;
         editor.pending_prompt = None;
     }
     if id == "ui.dialog.cancel" {
@@ -205,7 +193,7 @@ pub fn before_command(app: &mut SheetApp, id: &str, params: &Json) -> Result<boo
         return Err("A workbook lifecycle event is still in progress.".into());
     }
     let close = matches!(id, "file.close" | "window.close");
-    if close && (editor.ide.modules.iter().any(|m| m.dirty()) || editor.ide.has_modified_forms()) {
+    if close && (editor.project.ide.modules.iter().any(|m| m.dirty()) || editor.project.ide.has_modified_forms()) {
         return Err("Save VBA source or explicitly discard it with vba.close before closing the workbook.".into());
     }
     let doc = if id == "window.close" {
@@ -227,8 +215,8 @@ pub fn before_command(app: &mut SheetApp, id: &str, params: &Json) -> Result<boo
     if !close && editor.saved_events.len() >= 256 {
         return Err("VBA lifecycle event queue limit reached; finish queued events before saving.".into());
     }
-    if editor.bridge.permitted(&app.session) && editor.bridge.has_lifecycle_handlers(&editor.ide) {
-        if !matches!(editor.ide.mode(), Mode::Design | Mode::Completed) {
+    if editor.project.bridge.permitted(&app.session) && editor.project.bridge.has_lifecycle_handlers(&editor.project.ide) {
+        if !matches!(editor.project.ide.mode(), Mode::Design | Mode::Completed) {
             return Err("Finish or reset VBA before a native save/close; its lifecycle callbacks cannot run during another invocation.".into());
         }
         if ((id == "window.close") || (id == "file.close" && params.get("document").and_then(Json::as_bool) != Some(true)))
@@ -253,8 +241,8 @@ pub fn before_command(app: &mut SheetApp, id: &str, params: &Json) -> Result<boo
         editor.lifecycle_result = Some(json!({"state":"pending","command":id}));
         return Ok(false);
     }
-    if close && editor.ide.enabled(Action::Reset) {
-        editor.bridge.dispatch(&mut app.session, &mut editor.ide, Action::Reset).map_err(error)?;
+    if close && editor.project.ide.enabled(Action::Reset) {
+        editor.project.bridge.dispatch(&mut app.session, &mut editor.project.ide, Action::Reset).map_err(error)?;
     }
     Ok(true)
 }
@@ -266,14 +254,14 @@ pub fn after_engine_command(app: &mut SheetApp, id: &str, params: &Json, result:
         && result.get("path").and_then(Json::as_str).is_some()
         && result.get("bytes").and_then(Json::as_u64).is_some()
         && let Some(editor) = app.vba.as_mut()
-        && editor.bridge.permitted(&app.session)
-        && editor.bridge.has_lifecycle_handlers(&editor.ide)
+        && editor.project.bridge.permitted(&app.session)
+        && editor.project.bridge.has_lifecycle_handlers(&editor.project.ide)
         && let Some(doc) = app.session.active()
     {
         if editor.saved_events.len() < 256 {
             editor.saved_events.push_back((doc.uid, true));
         } else {
-            editor.ide.message("VBA lifecycle event queue limit reached");
+            editor.project.ide.message("VBA lifecycle event queue limit reached");
         }
     }
     if !matches!(
@@ -320,7 +308,7 @@ pub fn after_engine_command(app: &mut SheetApp, id: &str, params: &Json, result:
         return;
     }
     let Some(editor) = app.vba.as_mut() else { return };
-    if !editor.bridge.current(&app.session) {
+    if !editor.project.bridge.current(&app.session) {
         return;
     }
     let Ok(doc) = app.session.doc() else { return };
@@ -344,9 +332,9 @@ pub fn after_engine_command(app: &mut SheetApp, id: &str, params: &Json, result:
             .get("range")
             .and_then(Json::as_str)
             .and_then(|text| gridcraft_engine::core::RangeRef::parse(gridcraft_engine::core::split_sheet(text).1))
-        && let Err(error) = editor.bridge.notify_sheet_change(&app.session, sheet, source)
+        && let Err(error) = editor.project.bridge.notify_sheet_change(&app.session, sheet, source)
     {
-        editor.ide.message(error.to_string());
+        editor.project.ide.message(error.to_string());
         return;
     }
     let target = if id == "cell.set" {
@@ -383,9 +371,9 @@ pub fn after_engine_command(app: &mut SheetApp, id: &str, params: &Json, result:
             .or_else(|| Some(doc.selection.current()))
     };
     if let Some(target) = target
-        && let Err(error) = editor.bridge.notify_sheet_change(&app.session, sheet, target)
+        && let Err(error) = editor.project.bridge.notify_sheet_change(&app.session, sheet, target)
     {
-        editor.ide.message(error.to_string());
+        editor.project.ide.message(error.to_string());
     }
 }
 
@@ -404,49 +392,26 @@ pub fn run(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
     if id == "vba.open" {
         let separate = placement(app, p)?;
         if let Some(editor) = app.vba.as_mut() {
-            if editor.bridge.document() == app.session.doc().map_err(error)?.uid
+            if editor.project.bridge.document() == app.session.doc().map_err(error)?.uid
                 && p.get("source").is_none()
                 && !p.get("project").and_then(Json::as_bool).unwrap_or(false)
             {
                 if let Some(entry) = p.get("entry").and_then(Json::as_str) {
-                    navigate(editor, entry)?;
+                    editor.project.navigate(entry).map_err(error)?;
                 }
                 if p.get("separateWindow").is_some() {
                     editor.separate_window = separate;
                 }
                 editor.visible = true;
                 editor.focus_window = true;
-                return Ok(json!({"mode":editor.ide.mode().label()}));
+                return Ok(json!({"mode":editor.project.ide.mode().label()}));
             }
             return Err("Close the existing VBA project before opening another.".into());
         }
         app.settle_drafts()?;
-        let bridge = Bridge::new(&app.session).map_err(error)?;
-        let stored = Project::read(&app.session.doc().map_err(error)?.wb).map_err(error)?;
-        let binary = app.session.doc().map_err(error)?.wb.vba_project.is_some();
-        let mut ide = if p.get("source").is_none() && !p.get("project").and_then(Json::as_bool).unwrap_or(false) && stored.is_some() {
-            stored.ok_or("missing source")?.ide(&bridge).map_err(error)?
-        } else if p.get("project").and_then(Json::as_bool).unwrap_or(false) || (p.get("source").is_none() && binary) {
-            bridge.import_project(&app.session).map_err(error)?
-        } else {
-            let mut ide = Ide::new();
-            let source = match p.get("source") {
-                None => "Option Explicit\n",
-                Some(Json::String(s)) => s,
-                Some(_) => return Err("source must be VBA text".into()),
-            };
-            ide.add_module("Module1.bas", source).map_err(error)?;
-            bridge.configure(&mut ide).map_err(error)?;
-            ide
-        };
-        ide.title = format!("VBAProject ({})", app.session.doc().map_err(error)?.title);
-        // Document context is metadata only, but it must see the live workbook's
-        // code names so worksheet modules resolve implicit Me members and the IDE
-        // completes host objects without ever invoking them.
-        bridge.configure_document(&mut ide, &app.session.doc().map_err(error)?.wb).map_err(error)?;
-        let mut editor = Editor {
-            ide,
-            bridge,
+        let project = WorkbookProject::open(&app.session, p).map_err(error)?;
+        let editor = Editor {
+            project,
             view: EditorUi::default(),
             visible: true,
             confirm_close: false,
@@ -467,15 +432,12 @@ pub fn run(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
             #[cfg(all(feature = "vba-window", not(target_arch = "wasm32")))]
             owner_viewport: egui::ViewportId::ROOT,
         };
-        if let Some(entry) = p.get("entry").and_then(Json::as_str) {
-            navigate(&mut editor, entry)?;
-        }
         app.vba = Some(editor);
         return Ok(json!({"opened":true,"executed":false}));
     }
     if id == "vba.importSource" {
         let mut editor = app.vba.take().ok_or("VBA editor is not open")?;
-        let imported = import_source(app, &mut editor.ide);
+        let imported = import_source(app, &mut editor.project.ide);
         app.vba = Some(editor);
         return imported.map(|imported| json!({"imported":imported}));
     }
@@ -500,20 +462,22 @@ pub fn run(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
     let editor = app.vba.as_mut().ok_or("VBA editor is not open")?;
     match id {
         "vba.workbookOpen" => {
-            editor.bridge.queue_workbook_open(&app.session).map_err(error)?;
+            editor.project.bridge.queue_workbook_open(&app.session).map_err(error)?;
             editor.visible = true;
             return Ok(json!({"queued":true,"executed":false}));
         }
         "vba.status" => {
-            return Ok(
-                json!({"mode":editor.ide.mode().label(),"separateWindow":editor.separate_window,"visible":editor.visible,"output":editor.ide.output(),"lifecycle":editor.lifecycle_result,"diagnostics":editor.ide.diagnostics.iter().map(ToString::to_string).collect::<Vec<_>>()}),
-            );
+            let mut status = editor.project.status();
+            status["separateWindow"] = json!(editor.separate_window);
+            status["visible"] = json!(editor.visible);
+            status["lifecycle"] = json!(editor.lifecycle_result);
+            return Ok(status);
         }
         "vba.trust" => {
             let allow = p.get("allow").and_then(Json::as_bool).ok_or("allow must be true or false")?;
-            editor.bridge.consent(allow);
+            editor.project.bridge.consent(allow);
             if let Some(f) = &editor.functions {
-                f.allowed.store(editor.bridge.permitted(&app.session), Ordering::Release);
+                f.allowed.store(editor.project.bridge.permitted(&app.session), Ordering::Release);
             }
             recalculate(&mut app.session)?;
             if allow && editor.functions.is_none() && Project::read(&app.session.doc().map_err(error)?.wb).map_err(error)?.is_some() {
@@ -521,48 +485,30 @@ pub fn run(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
             }
         }
         "vba.designMode" => editor.design_mode = p.get("on").and_then(Json::as_bool).ok_or("on must be true or false")?,
-        "vba.entries" => {
-            let project = Project::from_ide(&editor.ide, None).map_err(error)?;
-            return Ok(json!(
-                project
-                    .entries()
-                    .map_err(error)?
-                    .iter()
-                    .map(|e| json!({"name":e.name,"signature":e.signature,"function":e.function}))
-                    .collect::<Vec<_>>()
-            ));
-        }
+        "vba.entries" => return editor.project.entries().map_err(error),
         "vba.invoke" => {
-            let entry = p.get("entry").and_then(Json::as_str).ok_or("entry is required")?;
-            let entries = Project::from_ide(&editor.ide, None).map_err(error)?.entries().map_err(error)?;
-            if !entries.iter().any(|e| !e.function && e.name.eq_ignore_ascii_case(entry)) {
-                return Err("Select a public Sub with no parameters.".into());
-            }
-            if matches!(editor.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale) {
-                return Err("Finish or reset the current macro first.".into());
-            }
-            editor.ide.entry = entry.into();
+            editor.project.select_sub(p).map_err(error)?;
             if let (Some(sheet), Some(control)) = (
                 p.get("controlSheet").and_then(Json::as_u64).and_then(|n| usize::try_from(n).ok()),
                 p.get("controlId").and_then(Json::as_u64).and_then(|n| u32::try_from(n).ok()),
             ) {
-                editor.bridge.bind_control_invocation(&app.session, sheet, control).map_err(error)?;
+                editor.project.bridge.bind_control_invocation(&app.session, sheet, control).map_err(error)?;
             }
-            editor.bridge.set_prompt_services(prompt_services(&app.services));
-            editor.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
-            editor.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
+            editor.project.bridge.set_prompt_services(prompt_services(&app.services));
+            editor.project.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
+            editor.project.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
                 dialogs: true,
                 open_picker: app.services.pick_open.is_some(),
                 save_picker: app.services.pick_save.is_some(),
                 status_visibility: true,
             });
-            editor.bridge.dispatch(&mut app.session, &mut editor.ide, Action::Run).map_err(error)?;
+            editor.project.dispatch(&mut app.session, Action::Run, &Json::Null).map_err(error)?;
             editor.visible = false;
         }
         "vba.return" => editor.visible = false,
         "vba.close" => {
             let discard = p.get("discard").and_then(Json::as_bool).unwrap_or(false);
-            editor.bridge.close(&mut app.session, &mut editor.ide, discard).map_err(error)?;
+            editor.project.bridge.close(&mut app.session, &mut editor.project.ide, discard).map_err(error)?;
             if let Some(f) = &editor.functions {
                 f.allowed.store(false, Ordering::Release);
             }
@@ -585,9 +531,6 @@ pub fn run(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
                 "vba.stepOut" => Action::StepOut,
                 _ => return Err(format!("unknown VBA command {id}")),
             };
-            if let Some(entry) = p.get("entry") {
-                editor.ide.entry = entry.as_str().ok_or("entry must be a procedure name")?.into();
-            }
             if matches!(action, Action::Reset) {
                 editor.external_lifecycle = None;
                 editor.refedit_picker = None;
@@ -597,53 +540,50 @@ pub fn run(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
                 editor.pending_prompt = None;
                 editor.lifecycle_result = Some(json!({"state":"cancelled"}));
             }
-            editor.bridge.set_prompt_services(prompt_services(&app.services));
-            editor.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
-            editor.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
+            editor.project.bridge.set_prompt_services(prompt_services(&app.services));
+            editor.project.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
+            editor.project.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
                 dialogs: true,
                 open_picker: app.services.pick_open.is_some(),
                 save_picker: app.services.pick_save.is_some(),
                 status_visibility: true,
             });
-            editor.bridge.dispatch(&mut app.session, &mut editor.ide, action).map_err(error)?;
+            editor.project.dispatch(&mut app.session, action, p).map_err(error)?;
         }
     }
     Ok(Json::Null)
 }
 pub fn tick(app: &mut SheetApp, ctx: &egui::Context) {
     let Some(editor) = app.vba.as_mut() else { return };
-    let was_running = matches!(editor.ide.mode(), Mode::Running | Mode::Waiting);
+    let was_running = matches!(editor.project.ide.mode(), Mode::Running | Mode::Waiting);
     if let Some(f) = &editor.functions {
-        let allowed = editor.bridge.permitted(&app.session);
+        let allowed = editor.project.bridge.permitted(&app.session);
         if f.allowed.swap(allowed, Ordering::AcqRel) != allowed {
             let _ = recalculate(&mut app.session);
         }
     }
-    editor.bridge.set_prompt_services(prompt_services(&app.services));
-    editor.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
-    editor.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
+    editor.project.bridge.set_prompt_services(prompt_services(&app.services));
+    editor.project.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
+    editor.project.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
         dialogs: true,
         open_picker: app.services.pick_open.is_some(),
         save_picker: app.services.pick_save.is_some(),
         status_visibility: true,
     });
-    editor.bridge.set_formula_locale(app.ui.language.formula_locale());
-    let progress = if editor.external_lifecycle.as_ref().is_some_and(|p| p.batch.is_some()) {
-        editor.bridge.tick_lifecycle(&mut app.session, &mut editor.ide)
-    } else {
-        editor.bridge.tick(&mut app.session, &mut editor.ide)
-    };
+    editor.project.bridge.set_formula_locale(app.ui.language.formula_locale());
+    let lifecycle = editor.external_lifecycle.as_ref().is_some_and(|p| p.batch.is_some());
+    let progress = editor.project.tick(&mut app.session, lifecycle);
     if let Err(e) = progress {
-        editor.ide.message(e.to_string());
+        editor.project.ide.message(e.to_string());
     }
-    if !matches!(editor.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale) {
+    if !matches!(editor.project.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale) {
         editor.pending_prompt = None;
     }
     if editor.pending_prompt.is_none() && app.dialog.as_ref().is_some_and(|d| d.values.contains_key("vbaToken")) {
         app.dialog = None;
     }
     if editor.pending_prompt.is_none() {
-        editor.pending_prompt = editor.bridge.take_prompt_request();
+        editor.pending_prompt = editor.project.bridge.take_prompt_request();
     }
     if let Some(request) = editor.pending_prompt.clone() {
         let response = match request.prompt {
@@ -658,21 +598,21 @@ pub fn tick(app: &mut SheetApp, ctx: &egui::Context) {
             }
         };
         if let Some(response) = response {
-            if let Err(e) = editor.bridge.respond_to_prompt(request.token, response) {
-                editor.ide.message(e.description);
+            if let Err(e) = editor.project.bridge.respond_to_prompt(request.token, response) {
+                editor.project.ide.message(e.description);
             }
             editor.pending_prompt = None;
         }
     }
-    if was_running && matches!(editor.ide.mode(), Mode::Break | Mode::Failed) {
+    if was_running && matches!(editor.project.ide.mode(), Mode::Break | Mode::Failed) {
         editor.visible = true;
         editor.focus_window = true;
     }
-    if matches!(editor.ide.mode(), Mode::Running | Mode::Waiting) || editor.external_lifecycle.is_some() {
+    if matches!(editor.project.ide.mode(), Mode::Running | Mode::Waiting) || editor.external_lifecycle.is_some() {
         ctx.request_repaint();
     }
     if editor.external_lifecycle.is_none()
-        && matches!(editor.ide.mode(), Mode::Design | Mode::Completed)
+        && matches!(editor.project.ide.mode(), Mode::Design | Mode::Completed)
         && let Some((doc, success)) = editor.saved_events.pop_front()
     {
         editor.external_lifecycle = Some(ExternalLifecycle {
@@ -686,7 +626,7 @@ pub fn tick(app: &mut SheetApp, ctx: &egui::Context) {
         });
     }
     if let Err(e) = refedit::poll(editor, &mut app.session) {
-        editor.ide.message(e);
+        editor.project.ide.message(e);
     }
     let commit = poll_external_lifecycle(editor, &mut app.session);
     if let Some((doc, id, params, save)) = commit {
@@ -710,9 +650,9 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
         let token = match pending {
             PendingPrint::Worker { token } | PendingPrint::Preview { token, .. } => token,
         };
-        if editor.bridge.print_request_pending(token) {
-            if !editor.bridge.print_request_permitted(&app.session, token) {
-                let _ = editor.bridge.respond_to_print(token, Err("Print request canceled: workbook closed or consent revoked.".into()));
+        if editor.project.bridge.print_request_pending(token) {
+            if !editor.project.bridge.print_request_permitted(&app.session, token) {
+                let _ = editor.project.bridge.respond_to_print(token, Err("Print request canceled: workbook closed or consent revoked.".into()));
             } else {
                 let result = match pending {
                     PendingPrint::Preview { .. } => {
@@ -733,7 +673,7 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
                     }
                 };
                 if let Some(result) = result {
-                    let _ = editor.bridge.respond_to_print(token, result);
+                    let _ = editor.project.bridge.respond_to_print(token, result);
                 } else {
                     editor.pending_print = Some(pending);
                 }
@@ -742,7 +682,7 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
         if editor.pending_print.is_none()
             && let Some(visible) = restore
         {
-            editor.visible = visible || matches!(editor.ide.mode(), Mode::Break | Mode::Failed);
+            editor.visible = visible || matches!(editor.project.ide.mode(), Mode::Break | Mode::Failed);
             editor.focus_window = editor.visible;
             if app.backstage.as_ref().is_some_and(|b| b.page == crate::backstage::Page::Print) {
                 app.backstage = None;
@@ -750,11 +690,11 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
         }
     }
     if editor.pending_print.is_none()
-        && let Some(request) = editor.bridge.take_print_request()
+        && let Some(request) = editor.project.bridge.take_print_request()
     {
         let token = request.token;
         let result = (|| -> std::result::Result<Option<PrintResponse>, String> {
-            if !editor.bridge.print_request_permitted(&app.session, token) {
+            if !editor.project.bridge.print_request_permitted(&app.session, token) {
                 return Err("workbook closed or consent revoked".into());
             }
             match request.kind {
@@ -764,7 +704,7 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
                     if path.is_empty() || path.len() > 4096 || path.contains('\0') {
                         return Err("invalid PDF path".into());
                     }
-                    if !editor.bridge.print_request_permitted(&app.session, token) {
+                    if !editor.project.bridge.print_request_permitted(&app.session, token) {
                         return Err("workbook closed or consent revoked".into());
                     }
                     let d = app.session.document(request.doc).ok_or("workbook closed")?;
@@ -853,10 +793,10 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
         })();
         match result {
             Ok(Some(reply)) => {
-                let _ = editor.bridge.respond_to_print(token, Ok(reply));
+                let _ = editor.project.bridge.respond_to_print(token, Ok(reply));
             }
             Err(error) => {
-                let _ = editor.bridge.respond_to_print(token, Err(error));
+                let _ = editor.project.bridge.respond_to_print(token, Err(error));
             }
             Ok(None) => {}
         }
@@ -904,7 +844,10 @@ fn commit_lifecycle(app: &mut SheetApp, ctx: &egui::Context, doc: u64, id: Strin
 }
 fn finish_native_close(app: &mut SheetApp, ctx: &egui::Context) {
     let close = app.vba.as_mut().and_then(|editor| {
-        if editor.external_lifecycle.is_some() || !editor.saved_events.is_empty() || !matches!(editor.ide.mode(), Mode::Design | Mode::Completed) {
+        if editor.external_lifecycle.is_some()
+            || !editor.saved_events.is_empty()
+            || !matches!(editor.project.ide.mode(), Mode::Design | Mode::Completed)
+        {
             return None;
         }
         editor.close_after_save.take()
@@ -928,26 +871,26 @@ fn finish_native_close(app: &mut SheetApp, ctx: &egui::Context) {
 }
 fn poll_external_lifecycle(editor: &mut Editor, session: &mut gridcraft_engine::Session) -> Option<(u64, String, Json, bool)> {
     let mut pending = editor.external_lifecycle.take()?;
-    if !editor.bridge.permitted(session) || session.document(pending.doc).is_none() {
+    if !editor.project.bridge.permitted(session) || session.document(pending.doc).is_none() {
         editor.lifecycle_result = Some(json!({"state":"cancelled","command":pending.id}));
         return None;
     }
     if pending.batch.is_none() {
-        if editor.bridge.has_pending_events() || matches!(editor.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break) {
+        if editor.project.bridge.has_pending_events() || matches!(editor.project.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break) {
             editor.external_lifecycle = Some(pending);
             return None;
         }
-        match editor.bridge.prepare_lifecycle_events(session, &mut editor.ide, pending.doc, pending.event) {
+        match editor.project.bridge.prepare_lifecycle_events(session, &mut editor.project.ide, pending.doc, pending.event) {
             Ok(batch) => pending.batch = Some(batch),
             Err(e) => {
                 editor.lifecycle_result = Some(json!({"state":"failed","command":pending.id,"error":e.description}));
-                editor.ide.message(e.description);
+                editor.project.ide.message(e.description);
                 return None;
             }
         }
     }
     let batch = pending.batch.as_mut()?;
-    match batch.poll(&mut editor.bridge, session, &mut editor.ide) {
+    match batch.poll(&mut editor.project.bridge, session, &mut editor.project.ide) {
         Ok(None) => editor.external_lifecycle = Some(pending),
         Ok(Some(cancelled)) => {
             if pending.after {
@@ -962,7 +905,7 @@ fn poll_external_lifecycle(editor: &mut Editor, session: &mut gridcraft_engine::
             }
         }
         Err(e) => {
-            editor.ide.message(e.description.clone());
+            editor.project.ide.message(e.description.clone());
             editor.lifecycle_result = Some(json!({"state":"failed","command":pending.id,"error":e.description}));
         }
     }
@@ -991,19 +934,19 @@ fn recalculate(session: &mut gridcraft_engine::Session) -> Result<()> {
 }
 fn publish(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
     let editor = app.vba.as_ref().ok_or("VBA editor is not open")?;
-    if !editor.bridge.current(&app.session) {
+    if !editor.project.bridge.current(&app.session) {
         return Err("Workbook or sheets changed; close and reopen the VBA project.".into());
     }
-    if matches!(editor.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale) {
+    if matches!(editor.project.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale) {
         return Err("Finish or reset VBA before saving or assigning macros.".into());
     }
     let old = Project::read(&app.session.doc().map_err(error)?.wb).map_err(error)?;
-    let mut project = Project::from_ide(&editor.ide, old).map_err(error)?;
+    let mut project = Project::from_ide(&editor.project.ide, old).map_err(error)?;
     let entry = p.get("entry").and_then(Json::as_str).unwrap_or("");
     if id != "vba.apply" && !project.entries().map_err(error)?.iter().any(|e| !e.function && e.name.eq_ignore_ascii_case(entry)) {
         return Err("Select a public Sub with no parameters.".into());
     }
-    let functions = Arc::new(Functions::compile(&project, &editor.bridge, editor.bridge.permitted(&app.session)).map_err(error)?);
+    let functions = Arc::new(Functions::compile(&project, &editor.project.bridge, editor.project.bridge.permitted(&app.session)).map_err(error)?);
     let mut shape = None;
     if id == "vba.assign" {
         let doc = app.session.doc().map_err(error)?;
@@ -1058,15 +1001,15 @@ fn publish(app: &mut SheetApp, id: &str, p: &Json) -> Result<Json> {
     let functions = if id == "vba.apply" {
         functions
     } else {
-        Arc::new(Functions::compile(&project, &editor.bridge, editor.bridge.permitted(&app.session)).map_err(error)?)
+        Arc::new(Functions::compile(&project, &editor.project.bridge, editor.project.bridge.permitted(&app.session)).map_err(error)?)
     };
     if let Some(old) = editor.functions.replace(functions.clone()) {
         old.allowed.store(false, Ordering::Release);
     }
     app.session.doc_mut().map_err(error)?.calc.custom_functions = Some(functions);
-    let revisions: Vec<_> = editor.ide.modules.iter().map(|m| (m.id, m.revision)).collect();
+    let revisions: Vec<_> = editor.project.ide.modules.iter().map(|m| (m.id, m.revision)).collect();
     for (id, revision) in revisions {
-        editor.ide.mark_saved(id, revision).map_err(error)?;
+        editor.project.ide.mark_saved(id, revision).map_err(error)?;
     }
     recalculate(&mut app.session)?;
     Ok(json!({"saved":true,"shape":shape}))
@@ -1091,7 +1034,7 @@ fn activate_control(app: &mut SheetApp, p: &Json) -> Result<Json> {
     }
     let identity = shape.identity.clone();
     let assignment = shape.on_action.clone().filter(|s| !s.trim().is_empty());
-    if app.vba.as_ref().is_some_and(|e| e.design_mode || matches!(e.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale)) {
+    if app.vba.as_ref().is_some_and(|e| e.design_mode || matches!(e.project.ide.mode(), Mode::Running | Mode::Waiting | Mode::Break | Mode::Stale)) {
         return Err("Finish or reset the current macro and leave Design Mode first.".into());
     }
     let entry = if let Some(assignment) = assignment {
@@ -1105,7 +1048,8 @@ fn activate_control(app: &mut SheetApp, p: &Json) -> Result<Json> {
             }
         }
         let editor = app.vba.as_ref().ok_or("VBA project missing")?;
-        if editor.bridge.document() != owner || !editor.bridge.current(&app.session) || !editor.bridge.permitted(&app.session) {
+        if editor.project.bridge.document() != owner || !editor.project.bridge.current(&app.session) || !editor.project.bridge.permitted(&app.session)
+        {
             return Err("VBA consent is required for this workbook.".into());
         }
         let target = assignment.strip_prefix("[0]!").unwrap_or(&assignment);
@@ -1120,7 +1064,7 @@ fn activate_control(app: &mut SheetApp, p: &Json) -> Result<Json> {
         } else {
             target
         };
-        let project = Project::from_ide(&editor.ide, None).map_err(error)?;
+        let project = Project::from_ide(&editor.project.ide, None).map_err(error)?;
         let entry = if let Some((module, proc)) = target.split_once('.') {
             let selected = project
                 .modules
@@ -1193,7 +1137,7 @@ pub fn macro_picker(app: &mut SheetApp, ui: &mut egui::Ui, values: &mut serde_js
             e.visible = false;
         }
     }
-    let entries = app.vba.as_ref().and_then(|e| Project::from_ide(&e.ide, None).and_then(|p| p.entries()).ok()).unwrap_or_default();
+    let entries = app.vba.as_ref().and_then(|e| Project::from_ide(&e.project.ide, None).and_then(|p| p.entries()).ok()).unwrap_or_default();
     let names: Vec<_> = entries.into_iter().filter(|e| !e.function).map(|e| e.name).collect();
     let mut selected = values.get("macro").and_then(Json::as_str).map(str::to_string).unwrap_or_else(|| names.first().cloned().unwrap_or_default());
     let label = ui.label("Macro name:");
@@ -1282,23 +1226,25 @@ pub fn dispatch_editor_command(editor: &mut Editor, session: &mut gridcraft_engi
                 editor.close_after_save = None;
                 editor.lifecycle_result = Some(json!({"state":"cancelled"}));
             }
-            editor.bridge.dispatch(session, &mut editor.ide, a)
+            editor.project.dispatch(session, a, &Json::Null)
         }
-        Command::RunToCursor => editor.bridge.begin(session).and_then(|()| editor.ide.run_to_cursor(&mut editor.bridge.host(session))),
+        Command::RunToCursor => {
+            editor.project.bridge.begin(session).and_then(|()| editor.project.ide.run_to_cursor(&mut editor.project.bridge.host(session)))
+        }
         other => {
             if other.executes_code() {
-                editor.bridge.begin(session)?;
+                editor.project.bridge.begin(session)?;
             }
-            vba_ui_egui::apply(&mut editor.ide, other, &mut editor.bridge.host(session))
+            vba_ui_egui::apply(&mut editor.project.ide, other, &mut editor.project.bridge.host(session))
         }
     }
 }
 
 pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
     let Some(mut editor) = app.vba.take() else { return };
-    editor.bridge.set_prompt_services(prompt_services(&app.services));
-    editor.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
-    editor.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
+    editor.project.bridge.set_prompt_services(prompt_services(&app.services));
+    editor.project.bridge.set_print_services(print_services(&app.services, app.chrome.file_tab));
+    editor.project.bridge.set_interaction_services(gridcraft_vba::InteractionServices {
         dialogs: true,
         open_picker: app.services.pick_open.is_some(),
         save_picker: app.services.pick_save.is_some(),
@@ -1327,36 +1273,36 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
                 commands.push(Command::Action(Action::CloseProject));
             }
         });
-        if !editor.bridge.permitted(&app.session) {
+        if !editor.project.bridge.permitted(&app.session) {
             ui.label("VBA is blocked. Click Allow VBA for this editor session to enable Run and Into.");
         }
         // Host failures can happen before Ide::dispatch, so they only reach the
         // message log. Keep its latest entry visible even when Locals is selected.
-        if let Some(message) = editor.ide.messages.last() {
+        if let Some(message) = editor.project.ide.messages.last() {
             ui.horizontal_wrapped(|ui| {
                 ui.label(format!("VBA: {message}"));
             });
         }
     });
-    editor.view.range_selection_enabled = editor.bridge.permitted(&app.session) && editor.bridge.current(&app.session);
-    commands.extend(editor.view.show(ui, &editor.ide, host_theme(theme::Tokens::get(ui.ctx()))));
+    editor.view.range_selection_enabled = editor.project.bridge.permitted(&app.session) && editor.project.bridge.current(&app.session);
+    commands.extend(editor.view.show(ui, &editor.project.ide, host_theme(theme::Tokens::get(ui.ctx()))));
     for command in commands {
         let result = dispatch_editor_command(&mut editor, &mut app.session, command);
         if let Err(e) = result {
-            editor.ide.message(e.to_string());
+            editor.project.ide.message(e.to_string());
         }
     }
     let mut closed = false;
-    for request in editor.ide.take_requests() {
+    for request in editor.project.ide.take_requests() {
         let result: Result<()> = match request {
             HostRequest::NativeForm { snapshot, save } => {
-                editor.ide.validate_native_form_save(&snapshot).map_err(error).and_then(|()| export_native_form(app, &snapshot)).and_then(
+                editor.project.ide.validate_native_form_save(&snapshot).map_err(error).and_then(|()| export_native_form(app, &snapshot)).and_then(
                     |committed| {
                         if committed && save {
-                            editor.ide.acknowledge_native_form_save(&snapshot).map_err(error)
+                            editor.project.ide.acknowledge_native_form_save(&snapshot).map_err(error)
                         } else {
                             if !committed {
-                                editor.ide.message("Native files were offered for download; save remains unacknowledged.");
+                                editor.project.ide.message("Native files were offered for download; save remains unacknowledged.");
                             }
                             Ok(())
                         }
@@ -1371,25 +1317,24 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
                 Ok(())
             }
             HostRequest::ConfirmClose => {
-                if editor.ide.modules.iter().any(|m| m.dirty()) || editor.ide.has_modified_forms() {
+                if editor.project.ide.modules.iter().any(|m| m.dirty()) || editor.project.ide.has_modified_forms() {
                     editor.confirm_close = true;
-                    if editor.ide.enabled(Action::Reset) {
-                        editor.bridge.dispatch(&mut app.session, &mut editor.ide, Action::Reset).map_err(error)
+                    if editor.project.ide.enabled(Action::Reset) {
+                        editor.project.bridge.dispatch(&mut app.session, &mut editor.project.ide, Action::Reset).map_err(error)
                     } else {
                         Ok(())
                     }
                 } else {
-                    editor.bridge.close(&mut app.session, &mut editor.ide, false).map(|()| closed = true).map_err(error)
+                    editor.project.bridge.close(&mut app.session, &mut editor.project.ide, false).map(|()| closed = true).map_err(error)
                 }
             }
-            HostRequest::Save { id, name, text, revision } => {
-                save_source(app, &name, &text).and_then(|saved| if saved { editor.ide.mark_saved(id, revision).map_err(error) } else { Ok(()) })
-            }
+            HostRequest::Save { id, name, text, revision } => save_source(app, &name, &text)
+                .and_then(|saved| if saved { editor.project.ide.mark_saved(id, revision).map_err(error) } else { Ok(()) }),
             HostRequest::Export { name, text } => save_source(app, &name, &text).map(|_| ()),
-            HostRequest::Import => import_source(app, &mut editor.ide).map(|_| ()),
+            HostRequest::Import => import_source(app, &mut editor.project.ide).map(|_| ()),
         };
         if let Err(e) = result {
-            editor.ide.message(e);
+            editor.project.ide.message(e);
         }
     }
     if editor.confirm_close {
@@ -1400,9 +1345,9 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
                     editor.confirm_close = false;
                 }
                 if ui.button("Discard source changes").clicked() {
-                    match editor.bridge.close(&mut app.session, &mut editor.ide, true) {
+                    match editor.project.bridge.close(&mut app.session, &mut editor.project.ide, true) {
                         Ok(()) => closed = true,
-                        Err(e) => editor.ide.message(e.to_string()),
+                        Err(e) => editor.project.ide.message(e.to_string()),
                     }
                 }
             });
@@ -1492,7 +1437,7 @@ fn prompt_services(services: &crate::services::Services) -> PromptServices {
     PromptServices { open: services.pick_open.is_some(), save: services.pick_save.is_some(), close: true }
 }
 pub fn has_quit_hooks(app: &SheetApp) -> bool {
-    app.vba.as_ref().is_some_and(|e| e.bridge.permitted(&app.session) && e.bridge.has_lifecycle_handlers(&e.ide))
+    app.vba.as_ref().is_some_and(|e| e.project.bridge.permitted(&app.session) && e.project.bridge.has_lifecycle_handlers(&e.project.ide))
 }
 /// A native quit first closes the explicitly attached project through its ordinary command.
 /// Other packages remain inert; they do not acquire a project runtime during shutdown.
@@ -1500,7 +1445,7 @@ pub fn begin_quit(app: &mut SheetApp) -> bool {
     if !has_quit_hooks(app) {
         return false;
     }
-    let owner = app.vba.as_ref().map(|e| e.bridge.document());
+    let owner = app.vba.as_ref().map(|e| e.project.bridge.document());
     if let Some(window) = owner.and_then(|doc| app.session.doc_window(doc)) {
         app.enter_window(window);
     }
@@ -1560,8 +1505,8 @@ pub fn answer_save_prompt(app: &mut SheetApp, answer: crate::SaveAnswer) -> bool
         crate::SaveAnswer::DontSave => PromptResponse::Discard,
         crate::SaveAnswer::Cancel => PromptResponse::Cancel,
     };
-    if let Err(error) = editor.bridge.respond_to_prompt(request.token, response) {
-        editor.ide.message(error.description);
+    if let Err(error) = editor.project.bridge.respond_to_prompt(request.token, response) {
+        editor.project.ide.message(error.description);
     }
     editor.pending_prompt = None;
     true
@@ -1576,42 +1521,42 @@ pub fn show_form_windows(app: &mut SheetApp, ctx: &egui::Context) {
     let Some(editor) = app.vba.as_mut() else {
         return;
     };
-    if editor.visible && editor.ide.form_range_selection().ok().flatten().is_none() {
+    if editor.visible && editor.project.ide.form_range_selection().ok().flatten().is_none() {
         return;
     }
-    editor.view.range_selection_enabled = editor.bridge.permitted(&app.session) && editor.bridge.current(&app.session);
-    let commands = editor.view.show_forms(ctx, &editor.ide, host_theme(theme::Tokens::get(ctx)));
+    editor.view.range_selection_enabled = editor.project.bridge.permitted(&app.session) && editor.project.bridge.current(&app.session);
+    let commands = editor.view.show_forms(ctx, &editor.project.ide, host_theme(theme::Tokens::get(ctx)));
     for command in commands {
         if let Err(e) = dispatch_editor_command(editor, &mut app.session, command) {
-            editor.ide.message(e.to_string());
+            editor.project.ide.message(e.to_string());
         }
     }
 }
 
 /// RefEdit temporarily lends worksheet selection input while retaining modal ownership.
 pub(crate) fn selecting_range(app: &SheetApp) -> bool {
-    app.vba.as_ref().is_some_and(|e| e.ide.form_range_selection().ok().flatten().is_some())
+    app.vba.as_ref().is_some_and(|e| e.project.ide.form_range_selection().ok().flatten().is_some())
 }
 
 /// Document gestures cross the authorized VBA boundary before egui sees them.
 pub(crate) fn document_raw_input(app: &mut SheetApp, ctx: &egui::Context, raw: &mut egui::RawInput) {
     let Some(editor) = app.vba.as_mut() else { return };
     let document = app.session.active_window().unwrap_or(0);
-    if editor.bridge.permitted(&app.session) && editor.view.document_input_ready(&editor.ide) {
+    if editor.project.bridge.permitted(&app.session) && editor.view.document_input_ready(&editor.project.ide) {
         editor.visible = false;
     }
     let visible = !editor.visible;
-    let area = (editor.bridge.permitted(&app.session)
-        && editor.bridge.current(&app.session)
+    let area = (editor.project.bridge.permitted(&app.session)
+        && editor.project.bridge.current(&app.session)
         && app.backstage.is_none()
-        && editor.ide.form_range_selection().ok().flatten().is_none())
+        && editor.project.ide.form_range_selection().ok().flatten().is_none())
     .then_some(app.grid.cells_rect)
     .flatten();
-    if let Some(command) = editor.view.document_raw_input(ctx, &editor.ide, document, area, visible, raw)
+    if let Some(command) = editor.view.document_raw_input(ctx, &editor.project.ide, document, area, visible, raw)
         && let Err(error) = dispatch_editor_command(editor, &mut app.session, command)
     {
         editor.view.cancel_document_input(ctx, raw);
-        editor.ide.message(error.to_string());
+        editor.project.ide.message(error.to_string());
     }
 }
 
@@ -1637,10 +1582,10 @@ fn export_native_form(app: &SheetApp, snapshot: &gridcraft_vba::vba_ide::NativeF
 
 fn export_native_package_copy(app: &SheetApp) -> Result<Json> {
     let editor = app.vba.as_ref().ok_or("VBA editor is not open")?;
-    let snapshot = editor.bridge.prepare_native_project_export(&app.session, &editor.ide).map_err(error)?;
+    let snapshot = editor.project.bridge.prepare_native_project_export(&app.session, &editor.project.ide).map_err(error)?;
     let bytes = gridcraft_engine::io::encode_edited_vba_package_copy(snapshot.workbook(), snapshot.original_project(), snapshot.encoded_project())
         .map_err(error)?;
-    editor.bridge.validate_native_project_export(&app.session, &editor.ide, &snapshot).map_err(error)?;
+    editor.project.bridge.validate_native_project_export(&app.session, &editor.project.ide, &snapshot).map_err(error)?;
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(pick) = &app.services.pick_save {
         let Some(path) = pick("EditedWorkbook.xlsm") else {
@@ -1654,7 +1599,7 @@ fn export_native_package_copy(app: &SheetApp) -> Result<Json> {
         {
             return Err("Choose a different path for the edited workbook copy".into());
         }
-        editor.bridge.validate_native_project_export(&app.session, &editor.ide, &snapshot).map_err(error)?;
+        editor.project.bridge.validate_native_project_export(&app.session, &editor.project.ide, &snapshot).map_err(error)?;
         native_files::write_package(std::path::Path::new(&path), &bytes).map_err(error)?;
         return Ok(json!({"exported":true,"path":path}));
     }

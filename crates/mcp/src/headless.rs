@@ -12,6 +12,8 @@ with `gridcraft-cli mcp --connect 7979`";
 /// Headless backend: a [`Session`] with one blank workbook to start with.
 pub struct Headless {
     pub session: Session,
+    #[cfg(feature = "vba")]
+    vba: gridcraft_vba::HeadlessVba,
 }
 
 impl Default for Headless {
@@ -25,24 +27,41 @@ impl Headless {
     pub fn new() -> Self {
         let mut session = Session::new();
         session.new_workbook();
-        Self { session }
+        Self::with_session(session)
     }
 
     /// A session wrapping an existing one (e.g. with a file already open).
     pub fn with_session(session: Session) -> Self {
-        Self { session }
+        Self {
+            session,
+            #[cfg(feature = "vba")]
+            vba: gridcraft_vba::HeadlessVba::default(),
+        }
     }
 
-    fn execute(&mut self, target: Target, id: &str, params: Value) -> Result<Value, String> {
+    /// Execute a command in this session, including any configured workbook extensions.
+    pub fn execute(&mut self, target: Target, id: &str, params: Value) -> Result<Value, String> {
+        #[cfg(feature = "vba")]
+        if id.starts_with("vba.") {
+            let result = self.session.with_target(target, |session| self.vba.execute(session, id, &params));
+            self.session.take_ui_requests();
+            return result.map_err(|error| error.to_string())?.map_err(|error| error.to_string());
+        }
         // Programmatic calls never open dialogs; anything a command queued for a UI is dropped.
         self.session.execute_headless_in(target, id, params).map_err(|e| e.to_string())
+    }
+
+    pub fn command_info(&self) -> Vec<gridcraft_engine::cmd::CommandInfo> {
+        let commands = self.session.commands();
+        #[cfg(feature = "vba")]
+        let commands = commands.into_iter().chain(self.vba.commands(&self.session)).collect();
+        commands
     }
 
     fn commands(&self, params: &Value) -> Value {
         let q = params.get("search").and_then(Value::as_str).map(str::to_ascii_lowercase);
         let list: Vec<Value> = self
-            .session
-            .commands()
+            .command_info()
             .into_iter()
             .filter(|c| {
                 q.as_ref().is_none_or(|q| {

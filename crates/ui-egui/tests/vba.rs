@@ -28,11 +28,11 @@ fn publish_source_enables_formulas_and_revoke_or_close_disables_them() {
     a.run("vba.apply", json!({})).unwrap();
     a.run("cell.set", json!({"cell":"B1","input":"=Triple(4)"})).unwrap();
     assert_eq!(cell(&a, "B1"), Value::Number(12.));
-    assert!(!a.vba.as_ref().unwrap().ide.modules[0].dirty());
+    assert!(!a.vba.as_ref().unwrap().project.ide.modules[0].dirty());
     a.run("vba.close", json!({})).unwrap();
     assert_eq!(cell(&a, "B1"), Value::Error(CellError::Name));
     a.run("vba.open", json!({})).unwrap();
-    assert_eq!(a.vba.as_ref().unwrap().ide.modules[0].text, WORKSHEET_SOURCE);
+    assert_eq!(a.vba.as_ref().unwrap().project.ide.modules[0].text, WORKSHEET_SOURCE);
     a.run("vba.apply", json!({})).unwrap();
     assert_eq!(cell(&a, "B1"), Value::Number(12.));
 }
@@ -110,14 +110,14 @@ fn editor_run_and_into_show_consent_failures_without_opening_output() {
     let mut b = common::app(session);
     b.run("vba.open", json!({})).unwrap();
     let mut h = common::harness_with(common::builder().with_size(egui::vec2(1440., 900.)), b, 4);
-    h.state_mut().vba.as_mut().unwrap().ide.entry = "Fill".into();
+    h.state_mut().vba.as_mut().unwrap().project.ide.entry = "Fill".into();
     let blocked = "VBA is blocked. Click Allow VBA for this editor session to enable Run and Into.";
     assert!(h.query_by_label(blocked).is_some());
     for label in [">  Run", "->  Into"] {
         h.get_by_label(label).click();
         h.run_steps(3);
-        assert_eq!(h.state().vba.as_ref().unwrap().ide.mode(), Mode::Design);
-        let message = h.state().vba.as_ref().unwrap().ide.messages.last().unwrap();
+        assert_eq!(h.state().vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
+        let message = h.state().vba.as_ref().unwrap().project.ide.messages.last().unwrap();
         assert!(message.contains("explicit consent"));
         assert!(h.query_by_label(&format!("VBA: {message}")).is_some());
     }
@@ -126,7 +126,7 @@ fn editor_run_and_into_show_consent_failures_without_opening_output() {
     assert!(h.query_by_label(blocked).is_none());
     h.get_by_label("->  Into").click();
     h.run_steps(3);
-    assert_eq!(h.state().vba.as_ref().unwrap().ide.mode(), Mode::Break, "{:?}", h.state().vba.as_ref().unwrap().ide.messages);
+    assert_eq!(h.state().vba.as_ref().unwrap().project.ide.mode(), Mode::Break, "{:?}", h.state().vba.as_ref().unwrap().project.ide.messages);
     h.get_by_label(">  Run").click();
     h.run_steps(20);
     assert_eq!(cell(h.state(), "A1"), gridcraft_engine::core::Value::Number(17.));
@@ -218,7 +218,7 @@ fn failed_publish_keeps_previous_workbook_source_and_functions() {
     a.run("vba.apply", json!({})).unwrap();
     a.run("cell.set", json!({"cell":"B1","input":"=Triple(3)"})).unwrap();
     let wb = a.session.doc().unwrap().wb.clone();
-    a.vba.as_mut().unwrap().ide.set_text("Function Triple(\n".into()).unwrap();
+    a.vba.as_mut().unwrap().project.ide.set_text("Function Triple(\n".into()).unwrap();
     assert!(a.run("vba.apply", json!({})).is_err());
     assert_eq!(a.session.doc().unwrap().wb, wb);
     assert_eq!(cell(&a, "B1"), gridcraft_engine::core::Value::Number(9.));
@@ -280,7 +280,7 @@ fn normal_launch_has_no_demo_and_window_requests_require_native_capability() {
     a.run("vba.open", json!({"separateWindow":false})).unwrap();
     assert!(!a.vba.as_ref().unwrap().separate_window);
     assert!(a.run("vba.entries", json!({})).unwrap().as_array().unwrap().is_empty());
-    assert!(!a.vba.as_ref().unwrap().ide.modules[0].text.contains("Sub Main"));
+    assert!(!a.vba.as_ref().unwrap().project.ide.modules[0].text.contains("Sub Main"));
 }
 #[test]
 fn view_menu_and_options_customize_ribbon_are_the_launch_routes() {
@@ -304,7 +304,7 @@ fn view_menu_and_options_customize_ribbon_are_the_launch_routes() {
 #[test]
 fn macro_edit_and_step_into_navigate_to_the_selected_module_without_listing_functions() {
     let mut a = worksheet_app();
-    a.vba.as_mut().unwrap().ide.add_module("Other.bas", "Public Sub SecondOne()\nDebug.Print 8\nEnd Sub\n").unwrap();
+    a.vba.as_mut().unwrap().project.ide.add_module("Other.bas", "Public Sub SecondOne()\nDebug.Print 8\nEnd Sub\n").unwrap();
     a.run("vba.return", json!({})).unwrap();
     a.open_dialog("macros", json!({}));
     let mut h = common::harness_with(common::builder().with_size(egui::vec2(1440., 900.)), a, 4);
@@ -315,21 +315,21 @@ fn macro_edit_and_step_into_navigate_to_the_selected_module_without_listing_func
     h.run_steps(3);
     let editor = h.state().vba.as_ref().unwrap();
     assert!(editor.visible);
-    assert_eq!(editor.ide.entry, "SecondOne");
-    assert_eq!(editor.ide.modules[editor.ide.active].name, "Other.bas");
+    assert_eq!(editor.project.ide.entry, "SecondOne");
+    assert_eq!(editor.project.ide.modules[editor.project.ide.active].name, "Other.bas");
     h.state_mut().run("vba.return", json!({})).unwrap();
     h.state_mut().open_dialog("macros", json!({"macro":"SecondOne"}));
     h.run_steps(3);
     h.get_by_label("Step Into").click();
     h.run_steps(3);
-    assert_eq!(h.state().vba.as_ref().unwrap().ide.mode(), Mode::Break);
-    assert_eq!(h.state().vba.as_ref().unwrap().ide.entry, "SecondOne");
+    assert_eq!(h.state().vba.as_ref().unwrap().project.ide.mode(), Mode::Break);
+    assert_eq!(h.state().vba.as_ref().unwrap().project.ide.entry, "SecondOne");
 }
 #[test]
 fn control_commands_open_without_execution_run_and_close() {
     let mut app = app();
     app.run("vba.open", json!({"source":gridcraft_vba::DEMO})).unwrap();
-    assert_eq!(app.vba.as_ref().unwrap().ide.mode(), Mode::Design);
+    assert_eq!(app.vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
     assert_eq!(app.session.doc().unwrap().undo.len(), 0);
     app.run("vba.run", json!({})).unwrap();
     let ctx = egui::Context::default();
@@ -354,14 +354,14 @@ fn untrusted_pure_code_requires_explicit_consent_and_revoke_stops_it() {
     gridcraft_ui_egui::vba::tick(&mut app, &egui::Context::default());
     app.run("vba.trust", json!({"allow":false})).unwrap();
     gridcraft_ui_egui::vba::tick(&mut app, &egui::Context::default());
-    assert_eq!(app.vba.as_ref().unwrap().ide.mode(), Mode::Design);
+    assert_eq!(app.vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
     assert!(!app.session.in_group(app.session.doc().unwrap().uid));
 }
 #[test]
 fn edited_source_requires_explicit_discard_and_failed_compile_releases_group() {
     let mut app = app();
     app.run("vba.open", json!({})).unwrap();
-    app.vba.as_mut().unwrap().ide.set_text("Sub Main()\ninvalid syntax @\nEnd Sub\n".into()).unwrap();
+    app.vba.as_mut().unwrap().project.ide.set_text("Sub Main()\ninvalid syntax @\nEnd Sub\n".into()).unwrap();
     assert!(app.run("vba.close", json!({})).is_err());
     assert!(app.run("file.close", json!({"force":true})).is_err());
     assert!(app.run("vba.run", json!({})).is_err());
@@ -378,7 +378,7 @@ fn shared_editor_accessible_in_light_dark_narrow_and_scaled_hosts() {
         app.run("vba.open", json!({"source":gridcraft_vba::DEMO})).unwrap();
         app.run("vba.stepInto", json!({})).unwrap();
         let mut h = common::harness_with(common::builder().with_size(egui::vec2(width, 850.)).with_pixels_per_point(scale), app, 6);
-        assert_eq!(h.state().vba.as_ref().unwrap().ide.mode(), Mode::Break);
+        assert_eq!(h.state().vba.as_ref().unwrap().project.ide.mode(), Mode::Break);
         assert!(h.query_by_label("Return to workbook").is_some());
         let report = h.state().vba.as_ref().unwrap().view.report.as_ref().unwrap();
         assert!(report.editor.width() > 100. && report.editor.height() > 80.);
@@ -386,8 +386,8 @@ fn shared_editor_accessible_in_light_dark_narrow_and_scaled_hosts() {
         h.run_steps(2);
         assert!(!h.state().vba.as_ref().unwrap().visible);
         h.state_mut().run("vba.reset", json!({})).unwrap();
-        assert_eq!(h.state().vba.as_ref().unwrap().ide.mode(), Mode::Design);
-        assert!(h.state().vba.as_ref().unwrap().ide.enabled(Action::Run));
+        assert_eq!(h.state().vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
+        assert!(h.state().vba.as_ref().unwrap().project.ide.enabled(Action::Run));
     }
 }
 
@@ -395,7 +395,7 @@ fn shared_editor_accessible_in_light_dark_narrow_and_scaled_hosts() {
 fn close_prompt_preserves_source_until_explicit_discard() {
     let mut app = app();
     app.run("vba.open", json!({})).unwrap();
-    app.vba.as_mut().unwrap().ide.set_text("Sub Main()\nDebug.Print 7\nEnd Sub\n".into()).unwrap();
+    app.vba.as_mut().unwrap().project.ide.set_text("Sub Main()\nDebug.Print 7\nEnd Sub\n".into()).unwrap();
     let mut h = common::harness_with(common::builder().with_size(egui::vec2(1200., 850.)), app, 4);
     h.get_by_label("Close project").click();
     h.run_steps(2);
@@ -403,7 +403,7 @@ fn close_prompt_preserves_source_until_explicit_discard() {
     assert!(h.state().vba.is_some());
     h.get_by_label("Keep editing").click();
     h.run_steps(2);
-    assert!(h.state().vba.as_ref().unwrap().ide.modules[0].dirty());
+    assert!(h.state().vba.as_ref().unwrap().project.ide.modules[0].dirty());
     h.get_by_label("Close project").click();
     h.run_steps(2);
     h.get_by_label("Discard source changes").click();
@@ -422,11 +422,11 @@ fn shared_save_exports_exact_source_through_host_service() {
     app.run("vba.open", json!({})).unwrap();
     let text = "Sub Main()\r\nDebug.Print 8\r\nEnd Sub\r\n";
     let editor = app.vba.as_mut().unwrap();
-    editor.ide.set_text(text.into()).unwrap();
-    editor.bridge.dispatch(&mut app.session, &mut editor.ide, Action::Save).unwrap();
+    editor.project.ide.set_text(text.into()).unwrap();
+    editor.project.bridge.dispatch(&mut app.session, &mut editor.project.ide, Action::Save).unwrap();
     let h = common::harness_with(common::builder().with_size(egui::vec2(1200., 850.)), app, 4);
     assert_eq!(*saved.lock().unwrap(), text.as_bytes());
-    assert!(!h.state().vba.as_ref().unwrap().ide.modules[0].dirty());
+    assert!(!h.state().vba.as_ref().unwrap().project.ide.modules[0].dirty());
 }
 
 #[test]
@@ -441,14 +441,14 @@ fn vba_commands_are_discoverable_and_use_the_authenticated_control_route() {
         panic!("open result")
     };
     assert_eq!(reply["ok"], true);
-    assert_eq!(app.vba.as_ref().unwrap().ide.mode(), Mode::Design);
+    assert_eq!(app.vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
 }
 
 #[test]
 fn clean_idle_editor_does_not_block_closing_its_workbook() {
     let mut app = app();
     app.run("vba.open", json!({})).unwrap();
-    assert_eq!(app.vba.as_ref().unwrap().ide.mode(), Mode::Design);
+    assert_eq!(app.vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
     app.run("file.close", json!({"force":true,"document":true})).unwrap();
     assert!(app.session.documents().is_empty());
 }

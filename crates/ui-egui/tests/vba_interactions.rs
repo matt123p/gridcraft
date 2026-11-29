@@ -30,7 +30,7 @@ fn pump(a: &mut SheetApp) {
 }
 fn complete(a: &SheetApp) -> R {
     let e = a.vba.as_ref().ok_or("editor")?;
-    assert_eq!(e.ide.mode(), Mode::Completed, "{:?}", e.ide.diagnostics);
+    assert_eq!(e.project.ide.mode(), Mode::Completed, "{:?}", e.project.ide.diagnostics);
     Ok(())
 }
 #[test]
@@ -38,7 +38,7 @@ fn existing_column_width_dialog_waits_for_real_confirmation_and_keeps_failed_edi
     let mut a = app("Sub Main()\nRange(\"A1\").Value2=Application.Dialogs(xlDialogColumnWidth).Show\nEnd Sub")?;
     a.run("vba.run", json!({}))?;
     pump(&mut a);
-    assert_eq!(a.vba.as_ref().ok_or("editor")?.ide.mode(), Mode::Waiting);
+    assert_eq!(a.vba.as_ref().ok_or("editor")?.project.ide.mode(), Mode::Waiting);
     assert!(!a.vba.as_ref().ok_or("editor")?.visible);
     assert_eq!(a.dialog.as_ref().ok_or("dialog")?.name(), "columnWidth");
     assert!(a.run("cell.set", json!({"cell":"B2","input":"blocked"})).is_err());
@@ -126,13 +126,13 @@ fn modal_owner_changes_and_revoked_consent_fail_without_mutating_either_sheet() 
         let old = a.session.doc()?.uid;
         if revoke {
             a.session.doc_mut()?.trust = gridcraft_engine::Trust::FromFile;
-            a.vba.as_mut().ok_or("editor")?.bridge.consent(false);
+            a.vba.as_mut().ok_or("editor")?.project.bridge.consent(false);
         } else {
             a.session.new_workbook();
         }
         pump(&mut a);
         assert!(a.dialog.is_none());
-        assert_eq!(a.vba.as_ref().ok_or("editor")?.ide.mode(), if revoke { Mode::Design } else { Mode::Failed });
+        assert_eq!(a.vba.as_ref().ok_or("editor")?.project.ide.mode(), if revoke { Mode::Design } else { Mode::Failed });
         assert!(a.session.document(old).ok_or("owner")?.wb.sheet(0).ok_or("sheet")?.value(CellRef::new(0, 0)).is_empty());
         assert!(a.session.doc()?.wb.sheet(0).ok_or("sheet")?.value(CellRef::new(0, 0)).is_empty());
     }

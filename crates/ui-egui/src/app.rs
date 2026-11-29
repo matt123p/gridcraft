@@ -240,8 +240,8 @@ impl SheetApp {
         let vba_visible = self.vba.as_ref().is_some_and(|v| {
             v.visible
                 && !v.separate_window
-                && (v.ide.form_range_selection().ok().flatten().is_none()
-                    || matches!(v.ide.mode(), gridcraft_vba::Mode::Break | gridcraft_vba::Mode::Stale | gridcraft_vba::Mode::Failed))
+                && (v.project.ide.form_range_selection().ok().flatten().is_none()
+                    || matches!(v.project.ide.mode(), gridcraft_vba::Mode::Break | gridcraft_vba::Mode::Stale | gridcraft_vba::Mode::Failed))
         });
         #[cfg(not(feature = "vba"))]
         let vba_visible = false;

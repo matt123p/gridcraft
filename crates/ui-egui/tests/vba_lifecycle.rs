@@ -13,12 +13,12 @@ fn setup(source: &str) -> Result<SheetApp, Box<dyn std::error::Error>> {
     let mut app = SheetApp::new(session, Default::default());
     app.run("vba.open", json!({}))?;
     let editor = app.vba.as_mut().ok_or("editor")?;
-    editor.ide.add_document_module("BookCode.cls", "BookCode", &format!("Attribute VB_Name = \"BookCode\"\n{source}"))?;
-    for m in &mut editor.ide.modules {
+    editor.project.ide.add_document_module("BookCode.cls", "BookCode", &format!("Attribute VB_Name = \"BookCode\"\n{source}"))?;
+    for m in &mut editor.project.ide.modules {
         m.saved_revision = m.revision;
     }
-    editor.bridge.configure_document(&mut editor.ide, &app.session.doc()?.wb)?;
-    editor.bridge.consent(true);
+    editor.project.bridge.configure_document(&mut editor.project.ide, &app.session.doc()?.wb)?;
+    editor.project.bridge.consent(true);
     Ok(app)
 }
 fn pump(app: &mut SheetApp) {
@@ -41,7 +41,7 @@ fn native_save_cancels_before_write_and_reset_discards_parked_commit() -> R {
     let mut app = setup("Private Sub Workbook_BeforeSave(ByVal SaveAsUI As Boolean, ByRef Cancel As Boolean)\nStop\nEnd Sub\n")?;
     app.run("file.saveAs", json!({"path":file}))?;
     pump(&mut app);
-    assert_eq!(app.vba.as_ref().ok_or("editor")?.ide.mode(), gridcraft_vba::Mode::Break);
+    assert_eq!(app.vba.as_ref().ok_or("editor")?.project.ide.mode(), gridcraft_vba::Mode::Break);
     assert!(!std::path::Path::new(&file).exists());
     app.run("vba.reset", json!({}))?;
     pump(&mut app);
@@ -115,16 +115,16 @@ fn native_cancel_outputs_survive_queued_change_callbacks() -> R {
     )?;
     std::sync::Arc::make_mut(&mut app.session.doc_mut()?.wb).sheet_mut(0).ok_or("sheet")?.code_name = Some("SheetCode".into());
     let e = app.vba.as_mut().ok_or("editor")?;
-    e.ide.add_document_module(
+    e.project.ide.add_document_module(
         "SheetCode.cls",
         "SheetCode",
         "Attribute VB_Name = \"SheetCode\"\nPrivate Sub Worksheet_Change(ByVal Target As Range)\nDebug.Print \"changed\"\nEnd Sub\n",
     )?;
-    e.bridge.configure_document(&mut e.ide, &app.session.doc()?.wb)?;
+    e.project.bridge.configure_document(&mut e.project.ide, &app.session.doc()?.wb)?;
     app.run("file.saveAs", json!({"path":file}))?;
     pump(&mut app);
     assert!(!std::path::Path::new(&file).exists());
-    assert_eq!(app.vba.as_ref().ok_or("editor")?.ide.output(), ["changed"]);
+    assert_eq!(app.vba.as_ref().ok_or("editor")?.project.ide.output(), ["changed"]);
     Ok(())
 }
 #[test]

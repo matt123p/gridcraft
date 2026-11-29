@@ -43,7 +43,7 @@ pub(super) fn before_command(editor: &Editor, id: &str) -> Result<()> {
     if id.starts_with("vba.") {
         return Ok(());
     }
-    if editor.ide.form_range_selection().map_err(super::error)?.is_none() {
+    if editor.project.ide.form_range_selection().map_err(super::error)?.is_none() {
         return Ok(());
     }
     if id.starts_with("selection.")
@@ -55,8 +55,8 @@ pub(super) fn before_command(editor: &Editor, id: &str) -> Result<()> {
     Err("A RefEdit range selection is active; restore the dialog or reset VBA before running this command.".into())
 }
 pub(super) fn poll(editor: &mut Editor, session: &mut Session) -> Result<()> {
-    editor.view.range_selection_enabled = editor.bridge.permitted(session) && editor.bridge.current(session);
-    let Some((owner, control)) = editor.ide.form_range_selection().map_err(super::error)? else {
+    editor.view.range_selection_enabled = editor.project.bridge.permitted(session) && editor.project.bridge.current(session);
+    let Some((owner, control)) = editor.project.ide.form_range_selection().map_err(super::error)? else {
         editor.refedit_picker = None;
         return Ok(());
     };
@@ -69,13 +69,13 @@ pub(super) fn poll(editor: &mut Editor, session: &mut Session) -> Result<()> {
         editor.refedit_picker = Some(Picker { owner, control, selection: text });
         return Ok(());
     };
-    if previous.selection == text || !editor.ide.form_instance_can_deliver(owner) {
+    if previous.selection == text || !editor.project.ide.form_instance_can_deliver(owner) {
         return Ok(());
     }
     let value = VbaString::from_utf8(&text).map_err(super::error)?;
     let length = u32::try_from(value.units().len()).map_err(super::error)?;
-    editor.bridge.begin(session).map_err(super::error)?;
-    editor.ide.form_instance_text(owner, control, value, (0, length), &mut editor.bridge.host(session)).map_err(super::error)?;
+    editor.project.bridge.begin(session).map_err(super::error)?;
+    editor.project.ide.form_instance_text(owner, control, value, (0, length), &mut editor.project.bridge.host(session)).map_err(super::error)?;
     editor.refedit_picker = Some(Picker { owner, control, selection: text });
     Ok(())
 }
