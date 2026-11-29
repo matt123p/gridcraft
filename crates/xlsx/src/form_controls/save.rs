@@ -367,7 +367,7 @@ fn update(sheet: &Sheet, live: &[&Shape], original: &[Shape], p: &mut Preserved)
                 data: format!("<formControlPr xmlns=\"{X14}\"{a}>{}</formControlPr>", if c.kind.is_list() { items(c) } else { String::new() })
                     .into_bytes()
                     .into(),
-                rels: vec![],
+                ..Default::default()
             });
             p.rels.push(PreservedRel { id: rid.clone(), rel_type: CTRL_REL.into(), target: name, external: false });
             append_controls.push_str(&format!("<control xmlns=\"{SHEET}\" xmlns:r=\"{REL}\" shapeId=\"{id}\" name=\"{}\" r:id=\"{rid}\"><controlPr macro=\"{}\">{}</controlPr></control>",esc_attr(&c.name),esc_attr(shape.on_action.as_deref().unwrap_or("")),worksheet_anchor(sheet,shape)));

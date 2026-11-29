@@ -54,6 +54,13 @@ impl crate::DocState {
         self.selection = self.sheet_selections.get(i).cloned().unwrap_or_default();
         self.selected_sheets.clear();
         self.selected_sheets.push(i);
+        // A sheet's first visit starts at A1, which may be part of a merged cell: take it whole,
+        // as a click would (#1348). A selection the sheet remembers comes back as it was.
+        if self.selection == crate::Selection::default()
+            && let Some(sh) = self.wb.sheet(i)
+        {
+            self.selection.expand_merges(sh);
+        }
     }
 }
 

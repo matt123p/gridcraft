@@ -141,7 +141,7 @@ pub(crate) fn show(app: &mut SheetApp, ui: &mut egui::Ui, geo: &Geo, wb: &Workbo
                         ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
                             let selected =
                                 usize::try_from(c.value.saturating_sub(1)).ok().and_then(|n| c.items.get(n)).map(String::as_str).unwrap_or("");
-                            let response = craft_ui::ComboBox::from_id_salt("list")
+                            let response = egui::ComboBox::from_id_salt("list")
                                 .width(rect.width())
                                 .height((c.drop_lines.min(100) as f32 * 20.).max(20.))
                                 .selected_text(selected)

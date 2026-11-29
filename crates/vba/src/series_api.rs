@@ -237,7 +237,7 @@ impl Bridge {
                 )),
                 "plotorder" => Ok(Value::Long(index as i32 + 1)),
                 "quartilecalculationinclusivemedian" => Ok(Value::Boolean(se.quartiles == gridcraft_engine::model::QuartileMethod::Inclusive)),
-                "charttype" => Ok(Value::Long(super::chart_api::type_number(gridcraft_chart::series_plot_kind(c, index)))),
+                "charttype" => Ok(Value::Long(super::chart_api::type_number(c.series_kind(index)))),
                 "axisgroup" => Ok(Value::Long(if se.secondary { 2 } else { 1 })),
                 "smooth" => Ok(Value::Boolean(se.smooth)),
                 "hasdatalabels" => Ok(Value::Boolean(c.data_labels)),

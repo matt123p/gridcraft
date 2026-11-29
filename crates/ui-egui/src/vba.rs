@@ -781,10 +781,11 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
                     Ok(Some(PrintResponse::Done))
                 }
                 Op::GetPrinter => {
-                    if app.printing.settings.printer.is_empty() {
+                    let printer = crate::printing::printer_name(&app.printing.settings);
+                    if printer.is_empty() {
                         return Err("No printer is selected in File > Print.".into());
                     }
-                    Ok(Some(PrintResponse::Printer(app.printing.settings.printer.clone())))
+                    Ok(Some(PrintResponse::Printer(printer.to_owned())))
                 }
                 Op::SetPrinter(name) => {
                     crate::printing::settings(&mut app.printing, &json!({"printer":name}), app.services.printers.as_ref())?;
@@ -803,9 +804,10 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
                         let mut settings = app.printing.settings.clone();
                         settings.copies = copies;
                         if let Some(printer) = printer {
-                            settings.printer = printer;
+                            settings.destination = crate::printing::Destination::Printer(printer);
                         }
-                        if !app.printing.printers.iter().any(|p| p.name == settings.printer) {
+                        let printer = crate::printing::printer_name(&settings);
+                        if !app.printing.printers.iter().any(|p| p.name == printer) {
                             return Err("Select an available printer in File > Print before submitting.".into());
                         }
                         let receiver = submit(pdf, settings.clone());
@@ -837,7 +839,9 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
                         app.session.execute("sheet.activate", json!({"sheet":si})).map_err(|e| e.to_string())?;
                     }
                     let mut view = crate::backstage::Backstage::new(crate::backstage::Page::Print);
-                    view.print_all = sheet.is_none();
+                    if sheet.is_none() {
+                        view.print_scope = crate::backstage::PrintScope::EntireWorkbook;
+                    }
                     app.backstage = Some(view);
                     let editor_visible = editor.visible;
                     editor.visible = false;

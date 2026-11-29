@@ -86,7 +86,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Add Field",
             [],
             None,
-            "{sheet?, pivot?, field?: name, areas?: {rows?: [names], columns?: [names], values?: [names], filters?: [names]}, append?: bool, area?: rows|columns|values|filters, func?: sum|count|average|max|min|product|countNumbers|stdDev|stdDevP|var|varP, name?, position?: index, valuesPosition?: index (row values axis), replace?}",
+            "{sheet?, pivot?, field?: name, areas?: {rows?: [names], columns?: [names], values?: [names], filters?: [names]}, append?: bool, area?: rows|columns|values|filters, func?: sum|count|average|max|min|product|countNumbers|distinctCount|stdDev|stdDevP|var|varP, name?, position?: index, valuesPosition?: index (row values axis), replace?}",
             has_doc,
             add_field
         ),
@@ -126,7 +126,15 @@ pub fn specs() -> Vec<CommandSpec> {
             has_doc,
             filter
         ),
-        cmd!("pivot.sort", "Sort Field", [], None, "{sheet?, pivot?, field, order: asc|desc|none, replace?}", has_doc, sort),
+        cmd!(
+            "pivot.sort",
+            "Sort Field",
+            [],
+            None,
+            "{sheet?, pivot?, field, order: asc|desc|none, by?: \"Sum of Sales\" (sort by a value field), replace?}",
+            has_doc,
+            sort
+        ),
         cmd!(
             "pivot.group",
             "Group Field",

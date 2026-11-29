@@ -1,6 +1,6 @@
 #![cfg(feature = "vba")]
 use gridcraft_engine::Session;
-use gridcraft_ui_egui::{Services, SheetApp, printing::Printer};
+use gridcraft_ui_egui::{Services, SheetApp, printing::{Destination, Printer}};
 use gridcraft_vba::Mode;
 use serde_json::json;
 use std::{cell::RefCell, rc::Rc};
@@ -24,7 +24,7 @@ fn vba_printout_uses_actual_worker_and_native_printer_settings() {
         tx.send(Err("queue offline".into())).unwrap();
         rx
     }));
-    a.printing.printers.push(Printer { name: "Chosen queue".into(), label: String::new(), default: false });
+    a.printing.printers.push(Printer::new("Chosen queue"));
     a.run("vba.run", json!({})).unwrap();
     let ctx = egui::Context::default();
     for _ in 0..100 {
@@ -36,7 +36,7 @@ fn vba_printout_uses_actual_worker_and_native_printer_settings() {
     assert_eq!(a.vba.as_ref().unwrap().ide.mode(), Mode::Completed, "{:?}", a.vba.as_ref().unwrap().ide.diagnostics);
     assert_eq!(jobs.borrow().len(), 1);
     assert_eq!(jobs.borrow()[0].1.copies, 3);
-    assert_eq!(jobs.borrow()[0].1.printer, "Chosen queue");
+    assert_eq!(jobs.borrow()[0].1.destination, Destination::Printer("Chosen queue".into()));
     assert!(jobs.borrow()[0].0.starts_with(b"%PDF"));
     assert_eq!(a.session.doc().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::new(0, 0)).display(), "1004");
 }
