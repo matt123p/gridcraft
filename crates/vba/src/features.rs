@@ -182,6 +182,9 @@ impl Bridge {
         if let Some(result) = self.custom_view_api(session, object, call) {
             return Some(result);
         }
+        if let Some(result) = self.tab_api(session, object, call) {
+            return Some(result);
+        }
         if let Some(result) = self.window_api(session, object, call) {
             return Some(result);
         }

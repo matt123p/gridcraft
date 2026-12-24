@@ -162,7 +162,7 @@ impl Bridge {
             s.execute("window.activate", json!({"window":w.id})).map_err(|e| failure(1004, e.to_string()))?;
             return Ok(Value::Empty);
         }
-        if matches!(m.as_str(), "view" | "zoom") {
+        if matches!(m.as_str(), "view" | "zoom" | "displayformulas") {
             // These are stored on the sheet. Never change another window's view by proxy.
             if s.windows().iter().filter(|w| w.doc_uid == doc).count() != 1 {
                 return Err(failure(438, "independent window view settings are unavailable"));
@@ -223,6 +223,21 @@ impl Bridge {
 }
 fn sheet_view(s: &mut Session, c: &HostCall, member: &str) -> HostResult<Value> {
     use gridcraft_model::SheetViewMode;
+    if member == "displayformulas" {
+        if reads(c) {
+            arguments(c, &[])?;
+            let d = s.doc().map_err(|e| failure(91, e.to_string()))?;
+            let sheet = d.wb.sheet(d.sheet_index()).ok_or_else(|| failure(91, "worksheet deleted"))?;
+            return Ok(Value::Boolean(sheet.show_formulas));
+        }
+        if c.kind != InvokeKind::Let {
+            return Err(failure(438, "view setting requires Let"));
+        }
+        let args = arguments(c, &["Value"])?;
+        let on = super::address::boolean(required(&args, 0)?)?;
+        s.execute("formulas.showFormulas", json!({"on": on})).map_err(|e| failure(1004, e.to_string()))?;
+        return Ok(Value::Empty);
+    }
     if reads(c) {
         arguments(c, &[])?;
         let d = s.doc().map_err(|e| failure(91, e.to_string()))?;
@@ -292,6 +307,7 @@ pub(crate) fn descriptors() -> Vec<super::MemberDescriptor> {
         ("Window", "Selection", "Property Get Selection() As Object", I),
         ("Window", "RangeSelection", "Property Get RangeSelection() As Range", I),
         ("Window", "Zoom", "Property Zoom As Variant", I),
+        ("Window", "DisplayFormulas", "Property DisplayFormulas As Boolean", I),
         ("Window", "FreezePanes", "Property FreezePanes As Boolean", O),
         ("Window", "Split", "Property Split As Boolean", O),
         ("Window", "Panes", "Property Get Panes() As Panes", O),

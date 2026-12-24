@@ -268,6 +268,12 @@ impl Bridge {
                 if call.arguments.is_empty() { self.feature(f) } else { self.borders_api(session, &f, call) }
             });
         }
+        if member == "borderaround" && call.kind == InvokeKind::Call {
+            return Some(self.border_around(session, sheet, range, call));
+        }
+        if member == "insertindent" && call.kind == InvokeKind::Call {
+            return Some(self.insert_indent(session, sheet, range, call));
+        }
         if matches!(member.as_str(), "rowheight" | "columnwidth" | "height" | "width" | "hidden" | "autofit") {
             return Some(self.geometry_api(session, sheet, range, call, &member));
         }
@@ -551,6 +557,14 @@ impl Bridge {
                         "color" => ole(line.color, session)?,
                         "linestyle" => Value::Long(line_style_number(line.style)),
                         "weight" => Value::Long(weight_number(line.style)),
+                        "themecolor" => match line.color {
+                            Color::Theme(i, _) => Value::Long(theme_number(i)),
+                            _ => return Err(failure(1004, "color has no theme identity")),
+                        },
+                        "tintandshade" => Value::Double(match line.color {
+                            Color::Theme(_, t) => f64::from(t) / 1000.0,
+                            _ => 0.0,
+                        }),
                         _ => return Err(failure(438, "unsupported border member")),
                     };
                     if result.as_ref().is_some_and(|v| *v != value) {
@@ -566,6 +580,50 @@ impl Bridge {
         }
         let args = arguments(call, &["Value"])?;
         let value = required(&args, 0)?;
+        if matches!(member.as_str(), "themecolor" | "tintandshade") {
+            // Each side keeps its own theme identity; one write sets them all.
+            let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;
+            if doc.wb.sheet(sheet).is_some_and(|sh| sh.is_protected() && sh.protection.as_ref().is_some_and(|p| !p.format_cells)) {
+                return Err(failure(1004, "sheet protection forbids formatting"));
+            }
+            for (target, side) in targets.iter().map(|(t, s)| (*t, *s)) {
+                let mut identity: Option<Color> = None;
+                for style in self.styles(session, sheet, &target.into())? {
+                    let color = match side {
+                        "left" => style.borders.left.color,
+                        "right" => style.borders.right.color,
+                        "top" => style.borders.top.color,
+                        "bottom" => style.borders.bottom.color,
+                        "diag_down" => style.borders.diag_down.color,
+                        _ => style.borders.diag_up.color,
+                    };
+                    if identity.is_some_and(|c| c != color) {
+                        return Err(failure(1004, "theme modification requires one color identity"));
+                    }
+                    identity = Some(color);
+                }
+                let next = if member == "tintandshade" {
+                    let tint = number(value)?;
+                    if !(-1.0..=1.0).contains(&tint) {
+                        return Err(failure(1004, "invalid tint"));
+                    }
+                    let Some(Color::Theme(i, _)) = identity else {
+                        return Err(failure(1004, "RGB tint identity is unavailable"));
+                    };
+                    Color::Theme(i, (tint * 1000.0).round() as i16)
+                } else {
+                    Color::Theme(
+                        theme_index(numeric_index(value)?)?,
+                        match identity {
+                            Some(Color::Theme(_, t)) => t,
+                            _ => 0,
+                        },
+                    )
+                };
+                self.style_patch(session, sheet, target, json!({"borders":{side:{"color":next}}}))?;
+            }
+            return Ok(Value::Empty);
+        }
         let patch = match member.as_str() {
             "color" => json!({"color":rgb(value)?}),
             "linestyle" => json!({"style":line_style(numeric_index(value)?)?}),
@@ -581,6 +639,73 @@ impl Bridge {
         }
         for (target, side) in targets {
             self.style_patch(session, sheet, target, json!({"borders":{side:patch}}))?;
+        }
+        Ok(Value::Empty)
+    }
+    /// `Range.BorderAround`: draw one rectangle of border around the whole range.
+    fn border_around(&mut self, session: &mut Session, sheet: usize, range: &ranges::Range, call: &HostCall) -> HostResult<Value> {
+        let args = arguments(call, &["LineStyle", "Weight", "Color", "ColorIndex", "ThemeColor", "TintAndShade"])?;
+        let rect = range.rectangle()?;
+        values::dimensions(rect)?;
+        let arg = |i: usize| args.get(i).filter(|v| !matches!(v, Value::Missing));
+        if arg(3).is_some() {
+            return Err(failure(1004, "indexed color palettes are unavailable"));
+        }
+        let style = if let Some(v) = arg(0) {
+            line_style(numeric_index(v)?)?
+        } else if let Some(v) = arg(1) {
+            match numeric_index(v)? {
+                1 => gridcraft_engine::model::BorderStyle::Hair,
+                2 => gridcraft_engine::model::BorderStyle::Thin,
+                -4138 => gridcraft_engine::model::BorderStyle::Medium,
+                4 => gridcraft_engine::model::BorderStyle::Thick,
+                _ => return Err(failure(1004, "invalid border weight")),
+            }
+        } else {
+            return Err(failure(1004, "BorderAround requires LineStyle or Weight"));
+        };
+        let mut patch = json!({"style": style});
+        if let Some(v) = arg(2) {
+            patch["color"] = json!(rgb(v)?);
+        } else if let Some(v) = arg(4) {
+            let tint = arg(5).map(number).transpose()?.unwrap_or(0.0);
+            if !(-1.0..=1.0).contains(&tint) {
+                return Err(failure(1004, "invalid tint"));
+            }
+            patch["color"] = json!(Color::Theme(theme_index(numeric_index(v)?)?, (tint * 1000.0).round() as i16));
+        } else if arg(5).is_some() {
+            return Err(failure(1004, "BorderAround TintAndShade requires ThemeColor"));
+        }
+        let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;
+        if doc.wb.sheet(sheet).is_some_and(|sh| sh.is_protected() && sh.protection.as_ref().is_some_and(|p| !p.format_cells)) {
+            return Err(failure(1004, "sheet protection forbids formatting"));
+        }
+        let perimeter = [
+            (RangeRef::new(rect.start, CellRef::new(rect.end.row, rect.start.col)), "left"),
+            (RangeRef::new(rect.start, CellRef::new(rect.start.row, rect.end.col)), "top"),
+            (RangeRef::new(CellRef::new(rect.end.row, rect.start.col), rect.end), "bottom"),
+            (RangeRef::new(CellRef::new(rect.start.row, rect.end.col), rect.end), "right"),
+        ];
+        for (target, side) in perimeter {
+            self.style_patch(session, sheet, target, json!({"borders":{side:patch}}))?;
+        }
+        Ok(Value::Empty)
+    }
+    /// `Range.InsertIndent`: move each side's indent level by the requested amount.
+    fn insert_indent(&mut self, session: &mut Session, sheet: usize, range: &ranges::Range, call: &HostCall) -> HostResult<Value> {
+        let args = arguments(call, &["InsertAmount"])?;
+        let amount = numeric_index(required(&args, 0)?)?;
+        if amount == 0 {
+            return Ok(Value::Empty);
+        }
+        let rect = range.rectangle()?;
+        values::dimensions(rect)?;
+        let steps = amount.unsigned_abs().min(250);
+        let command = if amount > 0 { "home.increaseIndent" } else { "home.decreaseIndent" };
+        for _ in 0..steps {
+            session
+                .execute(command, json!({"sheet": sheet, "range": rect.a1()}))
+                .map_err(|e| failure(1004, e.to_string()))?;
         }
         Ok(Value::Empty)
     }
@@ -929,6 +1054,48 @@ pub(crate) fn descriptors() -> Vec<super::MemberDescriptor> {
             owner: "Borders",
             name: "Application",
             signature: "Property Get Application() As Application",
+            availability: super::MemberAvailability::Implemented,
+            implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
+        },
+        super::MemberDescriptor {
+            owner: "Border",
+            name: "ThemeColor",
+            signature: "Property ThemeColor As Variant",
+            availability: super::MemberAvailability::Implemented,
+            implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
+        },
+        super::MemberDescriptor {
+            owner: "Border",
+            name: "TintAndShade",
+            signature: "Property TintAndShade As Variant",
+            availability: super::MemberAvailability::Implemented,
+            implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
+        },
+        super::MemberDescriptor {
+            owner: "Borders",
+            name: "ThemeColor",
+            signature: "Property ThemeColor As Variant",
+            availability: super::MemberAvailability::Implemented,
+            implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
+        },
+        super::MemberDescriptor {
+            owner: "Borders",
+            name: "TintAndShade",
+            signature: "Property TintAndShade As Variant",
+            availability: super::MemberAvailability::Implemented,
+            implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
+        },
+        super::MemberDescriptor {
+            owner: "Range",
+            name: "BorderAround",
+            signature: "Sub BorderAround(Optional LineStyle As Variant, Optional Weight As Variant, Optional ColorIndex As Variant, Optional Color As Variant, Optional ThemeColor As Variant, Optional TintAndShade As Variant)",
+            availability: super::MemberAvailability::Implemented,
+            implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
+        },
+        super::MemberDescriptor {
+            owner: "Range",
+            name: "InsertIndent",
+            signature: "Sub InsertIndent(InsertAmount As Long)",
             availability: super::MemberAvailability::Implemented,
             implementation_symbol: "crates/vba/src/format_api.rs::Bridge::format_api",
         },

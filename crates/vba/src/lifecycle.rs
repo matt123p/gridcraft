@@ -139,7 +139,7 @@ impl Bridge {
             Object::Application => member == "workbooks" && reads(call),
             Object::Workbooks => reads(call) && matches!(member.as_str(), "count" | "item" | "add" | "open"),
             Object::Workbook => {
-                (reads(call) && matches!(member.as_str(), "path" | "fullname" | "saved" | "codename" | "protectstructure"))
+                (reads(call) && matches!(member.as_str(), "path" | "fullname" | "saved" | "codename" | "protectstructure" | "fileformat"))
                     || (call.kind == InvokeKind::Call
                         && matches!(member.as_str(), "activate" | "save" | "saveas" | "savecopyas" | "close" | "protect" | "unprotect"))
             }
@@ -256,6 +256,32 @@ impl Bridge {
     }
     fn workbook_lifecycle(&mut self, session: &mut Session, call: &HostCall, member: &str) -> HostResult<Value> {
         match member {
+            "fileformat" => {
+                arguments(call, &[])?;
+                let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;
+                let ext = doc.path.as_deref().and_then(|p| p.rsplit('.').next()).map(str::to_ascii_lowercase);
+                let kind = doc
+                    .content_kind
+                    .or_else(|| doc.path.as_deref().and_then(gridcraft_engine::io::FileKind::from_path));
+                let code = match kind {
+                    Some(gridcraft_engine::io::FileKind::Xlsx) => match ext.as_deref() {
+                        Some("xlsm") => 52,
+                        Some("xltx") => 54,
+                        Some("xltm") => 53,
+                        _ => 51,
+                    },
+                    Some(gridcraft_engine::io::FileKind::Xlsb) => 50,
+                    Some(gridcraft_engine::io::FileKind::Xls) => 56,
+                    Some(gridcraft_engine::io::FileKind::Ods) => 60,
+                    Some(gridcraft_engine::io::FileKind::Csv) => 6,
+                    Some(gridcraft_engine::io::FileKind::Tsv) => -4158,
+                    Some(gridcraft_engine::io::FileKind::Html) => 44,
+                    Some(gridcraft_engine::io::FileKind::Sylk) => 2,
+                    Some(gridcraft_engine::io::FileKind::Json) => return Err(failure(1004, "workbook has no Excel file format")),
+                    None => 51,
+                };
+                Ok(Value::Long(code))
+            }
             "path" | "fullname" | "saved" | "codename" | "protectstructure" => {
                 arguments(call, &[])?;
                 let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;

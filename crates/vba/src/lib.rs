@@ -45,6 +45,7 @@ mod references;
 mod scenario_api;
 mod search;
 mod structure;
+mod tab_api;
 mod table_api;
 mod types;
 mod values;
@@ -956,6 +957,11 @@ pub fn reference_member_descriptors() -> Vec<MemberDescriptor> {
         ("Application", "Iteration", "Property Iteration As Boolean"),
         ("Application", "MaxIterations", "Property MaxIterations As Long"),
         ("Application", "MaxChange", "Property MaxChange As Double"),
+        ("Application", "CentimetersToPoints", "Function CentimetersToPoints(Centimeters As Double) As Double"),
+        ("Application", "InchesToPoints", "Function InchesToPoints(Inches As Double) As Double"),
+        ("Application", "DisplayFormulaBar", "Property DisplayFormulaBar As Boolean"),
+        ("Application", "SheetsInNewWorkbook", "Property SheetsInNewWorkbook As Long"),
+        ("Application", "UserName", "Property Get UserName() As String"),
         ("Workbooks", "Count", "Property Get Count() As Long"),
         ("Workbooks", "Item", "Property Get Item(Index As Variant) As Workbook"),
         ("Workbooks", "Add", "Function Add(Optional Template As Variant) As Workbook"),
@@ -970,6 +976,7 @@ pub fn reference_member_descriptors() -> Vec<MemberDescriptor> {
         ("Workbook", "Protect", "Sub Protect(Optional Password As Variant, Optional Structure As Variant, Optional Windows As Variant)"),
         ("Workbook", "Unprotect", "Sub Unprotect(Optional Password As Variant)"),
         ("Workbook", "ProtectStructure", "Property Get ProtectStructure() As Boolean"),
+        ("Workbook", "FileFormat", "Property Get FileFormat() As XlFileFormat"),
         ("Workbook", "Save", "Sub Save()"),
         ("Workbook", "SaveAs", "Sub SaveAs(Filename As Variant, Optional FileFormat As Variant, Optional Password As Variant, Optional WriteResPassword As Variant, Optional ReadOnlyRecommended As Variant, Optional CreateBackup As Variant, Optional AccessMode As Variant, Optional ConflictResolution As Variant, Optional AddToMru As Variant, Optional TextCodepage As Variant, Optional TextVisualLayout As Variant, Optional Local As Variant)"),
         ("Workbook", "SaveCopyAs", "Sub SaveCopyAs(Filename As Variant)"),
@@ -982,6 +989,11 @@ pub fn reference_member_descriptors() -> Vec<MemberDescriptor> {
         ("Worksheet", "Delete", "Function Delete() As Boolean"),
         ("Worksheet", "Copy", "Sub Copy(Optional Before As Variant, Optional After As Variant)"),
         ("Worksheet", "Move", "Sub Move(Optional Before As Variant, Optional After As Variant)"),
+        ("Worksheet", "Next", "Property Get Next() As Object"),
+        ("Worksheet", "Previous", "Property Get Previous() As Object"),
+        ("Worksheet", "Type", "Property Get Type() As XlSheetType"),
+        ("Worksheet", "StandardHeight", "Property Get StandardHeight() As Double"),
+        ("Range", "Text", "Property Get Text() As Variant"),
         ("Application", "Application", "Property Get Application() As Application"),
         ("Application", "Parent", "Property Get Parent() As Application"),
         ("Application", "ActiveCell", "Property Get ActiveCell() As Range"),
@@ -1105,11 +1117,11 @@ pub fn reference_member_descriptors() -> Vec<MemberDescriptor> {
         availability: MemberAvailability::Implemented,
         implementation_symbol: if owner == "Workbooks"
             || owner == "Application" && name == "Workbooks"
-            || owner == "Workbook" && matches!(name, "Activate" | "Save" | "SaveAs" | "SaveCopyAs" | "Close" | "Path" | "FullName" | "Saved" | "CodeName" | "ProtectStructure" | "Protect" | "Unprotect")
+            || owner == "Workbook" && matches!(name, "Activate" | "Save" | "SaveAs" | "SaveCopyAs" | "Close" | "Path" | "FullName" | "Saved" | "CodeName" | "ProtectStructure" | "FileFormat" | "Protect" | "Unprotect")
             || matches!(owner, "Worksheets" | "Sheets") && name == "Add"
             || owner == "Worksheet" && matches!(name, "Index" | "CodeName" | "Visible" | "Delete" | "Copy" | "Move") {
             "crates/vba/src/lifecycle.rs::Bridge::lifecycle"
-        } else if owner == "Application" && matches!(name, "Name" | "Version" | "OperatingSystem" | "CalculateFull" | "CalculateFullRebuild" | "Iteration" | "MaxIterations" | "MaxChange") {
+        } else if owner == "Application" && matches!(name, "Name" | "Version" | "OperatingSystem" | "CalculateFull" | "CalculateFullRebuild" | "Iteration" | "MaxIterations" | "MaxChange" | "CentimetersToPoints" | "InchesToPoints" | "DisplayFormulaBar" | "SheetsInNewWorkbook" | "UserName") {
             "crates/vba/src/application.rs::Bridge::application_state"
         } else if matches!(owner, "Font" | "Interior") {
             "crates/vba/src/formatting.rs::Bridge::format"
@@ -1135,6 +1147,7 @@ pub fn reference_member_descriptors() -> Vec<MemberDescriptor> {
     .chain(window_api::descriptors())
     .chain(watch_api::descriptors())
     .chain(custom_view_api::descriptors())
+    .chain(tab_api::descriptors())
     .chain(chart_api::descriptors())
     .chain(chart_parts_api::descriptors())
     .chain(series_api::descriptors())

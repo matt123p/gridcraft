@@ -1,6 +1,6 @@
 use super::ranges::{DataSeriesOptions, Range, Unit};
 use super::{Bridge, HostCall, HostResult, InvokeKind, MAX_CELLS, MAX_OBJECTS, Session, Value, failure, ranges, values};
-use gridcraft_engine::core::RangeRef;
+use gridcraft_engine::core::{CellRef, RangeRef};
 use std::collections::BTreeSet;
 use vba_foreign::HostArgument;
 
@@ -648,6 +648,36 @@ impl Bridge {
                     },
                     &call,
                 ),
+                "next" | "previous" if read_kind(call.kind) => {
+                    arguments(&call, &[])?;
+                    let wb = &session
+                        .doc()
+                        .map_err(|e| failure(91, e.to_string()))?
+                        .wb;
+                    let last = wb.sheets.len().checked_sub(1).ok_or_else(|| failure(91, "workbook has no sheets"))?;
+                    let edge = if member == "next" { sheet >= last } else { sheet == 0 };
+                    if edge {
+                        Ok(Value::Nothing)
+                    } else {
+                        let target = if member == "next" { sheet + 1 } else { sheet - 1 };
+                        self.intern(Object::Sheet(target))
+                    }
+                }
+                "type" if read_kind(call.kind) => {
+                    arguments(&call, &[])?;
+                    Ok(Value::Long(-4167))
+                }
+                "standardheight" if read_kind(call.kind) => {
+                    arguments(&call, &[])?;
+                    let height = session
+                        .doc()
+                        .map_err(|e| failure(91, e.to_string()))?
+                        .wb
+                        .sheet(sheet)
+                        .ok_or_else(|| failure(91, "worksheet gone"))?
+                        .default_row_height;
+                    Ok(Value::Double(f64::from(height) * 72.0 / 96.0))
+                }
                 _ => Err(failure(438, format!("Worksheet.{} is not a supported member", call.member))),
             },
             Object::Areas(sheet, range) if read_kind(call.kind) => match member.as_str() {
@@ -677,6 +707,26 @@ impl Bridge {
                         .execute("edit.copyMarkdown", serde_json::json!({"sheet":sheet,"range":rect.a1()}))
                         .map_err(|e| failure(1004, e.to_string()))?;
                     values::vba_text(result["text"].as_str().ok_or_else(|| failure(1004, "missing Markdown result"))?)
+                }
+                "text" if read_kind(call.kind) => {
+                    arguments(&call, &[])?;
+                    let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;
+                    let sh = doc.wb.sheet(sheet).ok_or_else(|| failure(91, "worksheet gone"))?;
+                    let mut text: Option<String> = None;
+                    for area in &range.areas {
+                        values::dimensions(*area)?;
+                        for row in area.start.row..=area.end.row {
+                            for col in area.start.col..=area.end.col {
+                                let shown = gridcraft_engine::display::cell_text(&doc.wb, sh, CellRef::new(row, col));
+                                match &text {
+                                    None => text = Some(shown),
+                                    Some(prev) if *prev == shown => {}
+                                    _ => return Ok(Value::Null),
+                                }
+                            }
+                        }
+                    }
+                    values::vba_text(text.as_deref().unwrap_or(""))
                 }
                 "select" if call.kind == InvokeKind::Call => self.select_range(session, sheet, &range, &call),
                 "activate" if call.kind == InvokeKind::Call => self.activate_range(session, sheet, &range, &call),
