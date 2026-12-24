@@ -106,41 +106,6 @@
       ]
     },
     {
-      "id": "application-formula-bar",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "view.formulaBar already reads/writes Session.prefs.formula_bar without requiring a workbook.",
-      "boundary": "Project the same preference; preserve headless operation and do not create a second VBA setting.",
-      "evidence": [
-        {
-          "path": "crates/engine/src/cmd/view.rs",
-          "anchor": "pub fn specs()"
-        },
-        {
-          "path": "crates/engine/src/lib.rs",
-          "anchor": "pub struct Prefs"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Application.DisplayFormulaBar.md"
-      ]
-    },
-    {
-      "id": "application-unit-conversions",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "The print/page-setup boundary already uses points at 72 points per inch. Pure scalar unit conversion needs no new product service.",
-      "boundary": "Validate finite numeric inputs and VBA coercion/overflow. Reuse the existing point/inch convention.",
-      "evidence": [
-        {
-          "path": "crates/vba/src/page_setup_api.rs",
-          "anchor": "* 72.0"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Application.CentimetersToPoints.md",
-        "api/Excel.Application.InchesToPoints.md"
-      ]
-    },
-    {
       "id": "application-custom-lists",
       "status": "NATIVE_SUBSET",
       "native_backing": "Workbook.custom_lists is consumed by native fill.",
@@ -483,25 +448,6 @@
       ]
     },
     {
-      "id": "workbook-file-format",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "DocState.content_kind and native FileKind/path detection retain actual file format provenance.",
-      "boundary": "Map only known formats and define unsaved-document behavior; do not claim that every readable format is writable.",
-      "evidence": [
-        {
-          "path": "crates/engine/src/lib.rs",
-          "anchor": "pub content_kind:"
-        },
-        {
-          "path": "crates/engine/src/io.rs",
-          "anchor": "pub enum FileKind"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Workbook.FileFormat.md"
-      ]
-    },
-    {
       "id": "workbook-native-state-subsets",
       "status": "NATIVE_SUBSET",
       "native_backing": "Workbook date system, calculation settings, show_objects, theme, sheet charts/pivots and the native forecast command exist.",
@@ -683,55 +629,6 @@
       ]
     },
     {
-      "id": "worksheet-neighbours-and-kind",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Workbook.sheets has ordered identities; Sheet stores its default row height in 96-DPI pixels and represents an ordinary worksheet.",
-      "boundary": "No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
-      "evidence": [
-        {
-          "path": "crates/model/src/workbook.rs",
-          "anchor": "pub struct Workbook"
-        },
-        {
-          "path": "crates/model/src/sheet.rs",
-          "anchor": "pub struct Sheet"
-        },
-        {
-          "path": "crates/vba/src/types.rs",
-          "anchor": "impl"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Worksheet.Next.md",
-        "api/Excel.Worksheet.Previous.md",
-        "api/Excel.Worksheet.StandardHeight.md",
-        "api/Excel.Worksheet.Type.md"
-      ]
-    },
-    {
-      "id": "worksheet-tab",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Sheet.tab_color is rendered by the sheet tabs and edited through sheet.tabColor.",
-      "boundary": "A new Tab handle must capture sheet identity, reject stale/deleted/recreated sheets and share native protection/undo. Palette ColorIndex remains outside this candidate.",
-      "evidence": [
-        {
-          "path": "crates/model/src/sheet.rs",
-          "anchor": "pub struct Sheet"
-        },
-        {
-          "path": "crates/engine/src/cmd/sheet/tabs.rs",
-          "anchor": "pub(super) fn tab_color"
-        },
-        {
-          "path": "crates/ui-egui/src/tabs.rs",
-          "anchor": "tab_color"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Worksheet.Tab.md"
-      ]
-    },
-    {
       "id": "worksheet-native-subsets",
       "status": "NATIVE_SUBSET",
       "native_backing": "Native calculation, widths, error queries, page-break preview, spelling, save, pivots and protection permissions exist.",
@@ -833,7 +730,6 @@
         }
       ],
       "source_paths": [
-        "api/Excel.Window.DisplayFormulas.md",
         "api/Excel.WorksheetView.DisplayFormulas.md"
       ]
     },
@@ -916,34 +812,6 @@
       ]
     },
     {
-      "id": "tab-rgb-and-theme",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-      "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-      "evidence": [
-        {
-          "path": "crates/model/src/sheet.rs",
-          "anchor": "pub struct Sheet"
-        },
-        {
-          "path": "crates/model/src/style.rs",
-          "anchor": "pub enum Color"
-        },
-        {
-          "path": "crates/engine/src/cmd/sheet/tabs.rs",
-          "anchor": "pub(super) fn tab_color"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Tab.Application.md",
-        "api/Excel.Tab.Color.md",
-        "api/Excel.Tab.md",
-        "api/Excel.Tab.Parent.md",
-        "api/Excel.Tab.ThemeColor.md",
-        "api/Excel.Tab.TintAndShade.md"
-      ]
-    },
-    {
       "id": "tab-palette",
       "status": "NO_NATIVE_CAPABILITY",
       "native_backing": "GridCraft tab colors support RGB/theme/tint/automatic, not an editable legacy indexed color palette.",
@@ -956,28 +824,6 @@
       ],
       "source_paths": [
         "api/Excel.Tab.ColorIndex.md"
-      ]
-    },
-    {
-      "id": "border-theme",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Native Color::Theme stores theme slot and tint; border style patches use native commands.",
-      "boundary": "Extend existing border handles and mixed-value semantics without introducing a palette.",
-      "evidence": [
-        {
-          "path": "crates/model/src/style.rs",
-          "anchor": "pub enum Color"
-        },
-        {
-          "path": "crates/vba/src/format_api.rs",
-          "anchor": "impl Bridge"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Border.ThemeColor.md",
-        "api/Excel.Border.TintAndShade.md",
-        "api/Excel.Borders.ThemeColor.md",
-        "api/Excel.Borders.TintAndShade.md"
       ]
     },
     {
@@ -1563,26 +1409,6 @@
       ]
     },
     {
-      "id": "range-text-and-indent",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "cell.get exposes formatted display text; native indent commands update alignment.",
-      "boundary": "Text needs Excel multi-cell mixed/Null rules and a declared width/rendering boundary. InsertIndent must use the existing command limits and protection, with captured-sheet context.",
-      "evidence": [
-        {
-          "path": "crates/engine/src/cmd/inspect.rs",
-          "anchor": "fn cell_get"
-        },
-        {
-          "path": "crates/engine/src/cmd/format.rs",
-          "anchor": "fn indent"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Range.InsertIndent.md",
-        "api/Excel.Range.Text.md"
-      ]
-    },
-    {
       "id": "range-position-and-default-size",
       "status": "NATIVE_SUBSET",
       "native_backing": "Sheet rows/columns/default sizes provide geometry and existing sizing commands.",
@@ -1673,25 +1499,6 @@
         "api/Excel.Range.SavedAsArray.md",
         "api/Excel.Range.SortSpecial.md",
         "api/Excel.Range.Summary.md"
-      ]
-    },
-    {
-      "id": "range-border-around",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Native home.borders accepts edge presets, style and RGB/theme color; existing border handles use those commands.",
-      "boundary": "Respect mutually exclusive Excel options, multi-area budgets, captured receiver, protection and one undo group; no ColorIndex palette is added.",
-      "evidence": [
-        {
-          "path": "crates/engine/src/cmd/format.rs",
-          "anchor": "fn borders"
-        },
-        {
-          "path": "crates/vba/src/format_api.rs",
-          "anchor": "impl Bridge"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Range.BorderAround.md"
       ]
     },
     {
@@ -2161,40 +1968,6 @@
       ],
       "source_paths": [
         "api/Excel.Validation.IMEMode.md"
-      ]
-    },
-    {
-      "id": "application-author-preference",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Session.prefs.user_name actually supplies authors for new workbooks, notes and comment replies.",
-      "boundary": "Project the real preference for subsequent operations; do not rewrite existing authors or emulate an Office account identity.",
-      "evidence": [
-        {
-          "path": "crates/engine/src/lib.rs",
-          "anchor": "wb.props.author = self.prefs.user_name.clone();"
-        },
-        {
-          "path": "crates/engine/src/cmd/insert/links.rs",
-          "anchor": "s.prefs.user_name.clone()"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Application.UserName.md"
-      ]
-    },
-    {
-      "id": "application-new-sheet-count",
-      "status": "ELIGIBLE_NATIVE",
-      "native_backing": "Session.new_workbook uses prefs.sheets_in_new_workbook with native 1..255 bounds.",
-      "boundary": "Preserve native limits and affect newly created workbooks only; do not mutate existing sheet collections.",
-      "evidence": [
-        {
-          "path": "crates/engine/src/lib.rs",
-          "anchor": "self.new_workbook_with_sheets(self.prefs.sheets_in_new_workbook.clamp(1, 255))"
-        }
-      ],
-      "source_paths": [
-        "api/Excel.Application.SheetsInNewWorkbook.md"
       ]
     },
     {

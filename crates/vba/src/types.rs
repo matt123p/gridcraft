@@ -135,6 +135,7 @@ pub(crate) fn references() -> Result<ReferenceSet> {
                 "Workbooks",
                 "Workbook",
                 "Worksheet",
+                "Tab",
                 "Range",
                 "Worksheets",
                 "Sheets",

@@ -138,7 +138,10 @@ mod tests {
                 assert_eq!(before[field], after[field], "review changed {field}: {}", before["id"]);
             }
         }
-        assert_eq!(profile["high_extension_capability_review"]["source_pages"], 864);
+        assert_eq!(profile["high_extension_capability_review"]["source_pages"], 839);
+        let tab = rows.iter().find(|r| r["id"] == "Worksheet.Tab").unwrap();
+        assert_eq!(tab["v1_disposition"], "IMPLEMENTED_NATIVE_PARTIAL");
+        assert!(tab["extension_capability_review"].is_null());
         let breaks = rows.iter().find(|r| r["id"] == "Worksheet.DisplayPageBreaks").unwrap();
         assert_eq!(breaks["v1_disposition"], "IMPLEMENTED_NATIVE_PARTIAL");
         assert!(breaks["extension_capability_review"].is_null());
@@ -165,7 +168,7 @@ mod tests {
         let doc: Value = serde_json::from_slice(&fs::read(root.join("docs/vba/reference/vba-object-model-contracts.json")).unwrap()).unwrap();
         let rows = doc["pages"].as_array().unwrap();
         let ledger: Value = serde_json::from_slice(&fs::read(root.join(LEDGER)).unwrap()).unwrap();
-        assert_eq!(validate(&root, rows, &ledger).unwrap().len(), 864);
+        assert_eq!(validate(&root, rows, &ledger).unwrap().len(), 839);
         let mut bad = ledger.clone();
         bad["groups"].as_array_mut().unwrap().pop();
         assert!(validate(&root, rows, &bad).unwrap_err().contains("does not cover"));

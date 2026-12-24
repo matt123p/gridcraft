@@ -18,8 +18,8 @@
   "disposition_counts": {
     "ACCEPTED_REQUIRED_NATIVE": 675,
     "DEFERRED_LOW": 1078,
-    "HIGH_REFERENCE_EXTENSION": 864,
-    "IMPLEMENTED_NATIVE_PARTIAL": 986,
+    "HIGH_REFERENCE_EXTENSION": 839,
+    "IMPLEMENTED_NATIVE_PARTIAL": 1011,
     "METADATA_ONLY": 272,
     "OUT_OF_SCOPE_GRIDCRAFT": 999,
     "SERVICE_REQUIRED": 20,
@@ -55,13 +55,13 @@
       "method": "Pinned public source extraction plus direct native/model/adapter source inspection. Evidence anchors are checked against the current checkout; exclusions are snapshot review judgments, not an automated proof of absence.",
       "new_runtime_implementation": "NONE"
     },
-    "groups": 71,
+    "groups": 60,
     "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
     "report": "docs/vba/reference/vba-object-model-high-extension-review.md",
     "reviewed": "2026-11-03",
-    "source_pages": 864,
+    "source_pages": 839,
     "status_counts": {
-      "ELIGIBLE_NATIVE": 26,
+      "ELIGIBLE_NATIVE": 1,
       "GENERIC_DISPATCH": 50,
       "HOST_SERVICE_REVIEW": 42,
       "NATIVE_SUBSET": 442,
@@ -496,6 +496,9 @@
       "xlenableselection": [
         "Worksheet.EnableSelection"
       ],
+      "xlfileformat": [
+        "Workbook.FileFormat"
+      ],
       "xlfixedformattype": [
         "Range.ExportAsFixedFormat",
         "Workbook.ExportAsFixedFormat",
@@ -568,6 +571,9 @@
       "xlsearchorder": [
         "Range.Replace"
       ],
+      "xlsheettype": [
+        "Worksheet.Type"
+      ],
       "xlsheetvisibility": [
         "Worksheet.Visible"
       ],
@@ -591,8 +597,8 @@
       ]
     },
     "evidence_limit": "Static signature/registration reachability plus reviewed native factory tests; this is not exhaustive runtime option coverage. Variant scalars/arrays and language-owned Run results do not invent nominal Excel types.",
-    "implemented_member_descriptors": 1564,
-    "registered_object_types": 125,
+    "implemented_member_descriptors": 1588,
+    "registered_object_types": 126,
     "root_witnesses": [
       {
         "path": [
@@ -1567,6 +1573,14 @@
         "path": [
           "Application",
           "Application.ActiveSheet",
+          "Worksheet.Tab"
+        ],
+        "type": "Tab"
+      },
+      {
+        "path": [
+          "Application",
+          "Application.ActiveSheet",
           "Worksheet.ChartObjects",
           "ChartObject.ShapeRange",
           "ShapeRange.TextFrame"
@@ -1860,6 +1874,6 @@
   ],
   "source_pages": 5996,
   "status": "ACCEPTED_BOUNDED_NATIVE_PROFILE",
-  "tiny_vba_revision": "1a79080db6b67ac531f282e391c97959ba52f1ba",
+  "tiny_vba_revision": "977c5c956c4f91e8fbd6105612fc0aa1d1a6858e",
   "unresolved_required_source_ids": []
 }

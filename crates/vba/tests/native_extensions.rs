@@ -110,8 +110,10 @@ fn worksheet_tab_projects_color_theme_tint_and_identity() -> R {
         r#"Option Explicit
 Sub Main()
 Dim ws As Worksheet
+Dim sheetTab As Excel.Tab
 Set ws = ActiveSheet
-ws.Tab.Color = 255
+Set sheetTab = ws.Tab
+sheetTab.Color = 255
 Range("A1").Value2 = ws.Tab.Color
 ws.Tab.ThemeColor = xlThemeColorAccent2
 Range("A2").Value2 = ws.Tab.ThemeColor

@@ -6,9 +6,9 @@ Pinned source: MicrosoftDocs/VBA-Docs `b202c96d9d53896593b73d6fae57f5230601a5e3`
 
 ## Source coverage
 
-- `MISSING`: 2652
+- `MISSING`: 2627
 - `OUT_OF_SCOPE_GRIDCRAFT`: 1111
-- `PARTIAL`: 1929
+- `PARTIAL`: 1954
 - `PLATFORM_SERVICE_NEEDED`: 21
 - `REFERENCE_ALIAS`: 283
 
@@ -147,7 +147,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Application.Caption` | `api/Excel.Application.Caption.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.CellDragAndDrop` | `api/Excel.Application.CellDragAndDrop.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.Cells` | `api/Excel.Application.Cells.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Application.CentimetersToPoints` | `api/Excel.Application.CentimetersToPoints.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Application.CentimetersToPoints` | `api/Excel.Application.CentimetersToPoints.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `application.chartdatapointtrack` | `api/Excel.application.chartdatapointtrack.md` | `MISSING` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.Charts` | `api/Excel.Application.Charts.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.CheckAbort` | `api/Excel.Application.CheckAbort.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -189,7 +189,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Application.DisplayDocumentInformationPanel` | `api/Excel.Application.DisplayDocumentInformationPanel.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.DisplayExcel4Menus` | `api/Excel.Application.DisplayExcel4Menus.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.DisplayFormulaAutoComplete` | `api/Excel.Application.DisplayFormulaAutoComplete.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Application.DisplayFormulaBar` | `api/Excel.Application.DisplayFormulaBar.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Application.DisplayFormulaBar` | `api/Excel.Application.DisplayFormulaBar.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.DisplayFullScreen` | `api/Excel.Application.DisplayFullScreen.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.DisplayFunctionToolTips` | `api/Excel.Application.DisplayFunctionToolTips.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.DisplayInsertOptions` | `api/Excel.Application.DisplayInsertOptions.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -244,7 +244,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Application.HinstancePtr` | `api/Excel.Application.HinstancePtr.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.Hwnd` | `api/Excel.Application.Hwnd.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.IgnoreRemoteRequests` | `api/Excel.Application.IgnoreRemoteRequests.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Application.InchesToPoints` | `api/Excel.Application.InchesToPoints.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Application.InchesToPoints` | `api/Excel.Application.InchesToPoints.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.InputBox` | `api/Excel.Application.InputBox.md` | `PLATFORM_SERVICE_NEEDED` | `MEDIUM` | `SERVICE_REQUIRED` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.Interactive` | `api/Excel.Application.Interactive.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.International` | `api/Excel.Application.International.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -339,7 +339,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Application.SheetPivotTableUpdate` | `api/Excel.Application.SheetPivotTableUpdate.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.Sheets` | `api/Excel.Application.Sheets.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.SheetSelectionChange` | `api/Excel.Application.SheetSelectionChange.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `HIGH` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Application.SheetsInNewWorkbook` | `api/Excel.Application.SheetsInNewWorkbook.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Application.SheetsInNewWorkbook` | `api/Excel.Application.SheetsInNewWorkbook.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `application.sheettableupdate` | `api/Excel.application.sheettableupdate.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `HIGH` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.ShowChartTipNames` | `api/Excel.Application.ShowChartTipNames.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.ShowChartTipValues` | `api/Excel.Application.ShowChartTipValues.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -374,7 +374,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Application.UsedObjects` | `api/Excel.Application.UsedObjects.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.UserControl` | `api/Excel.Application.UserControl.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.UserLibraryPath` | `api/Excel.Application.UserLibraryPath.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Application.UserName` | `api/Excel.Application.UserName.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Application.UserName` | `api/Excel.Application.UserName.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.UseSystemSeparators` | `api/Excel.Application.UseSystemSeparators.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.Value` | `api/Excel.Application.Value.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Application.VBE` | `api/Excel.Application.VBE.md` | `MISSING` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -582,8 +582,8 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Border.Creator` | `api/Excel.Border.Creator.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `HIGH` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Border.LineStyle` | `api/Excel.Border.LineStyle.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Border.Parent` | `api/Excel.Border.Parent.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Border.ThemeColor` | `api/Excel.Border.ThemeColor.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Border.TintAndShade` | `api/Excel.Border.TintAndShade.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Border.ThemeColor` | `api/Excel.Border.ThemeColor.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Border.TintAndShade` | `api/Excel.Border.TintAndShade.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Border.Weight` | `api/Excel.Border.Weight.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Border-graph-object` | `api/Excel.Border-graph-object.md` | `MISSING` | `LOW` | `DEFERRED_LOW` | `NOT_APPLICABLE` |
 | `Border-graph-property` | `api/Excel.Border-graph-property.md` | `REFERENCE_ALIAS` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -596,8 +596,8 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Borders.LineStyle` | `api/Excel.Borders.LineStyle.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Borders` | `api/Excel.Borders.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `NOT_APPLICABLE` |
 | `Borders.Parent` | `api/Excel.Borders.Parent.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Borders.ThemeColor` | `api/Excel.Borders.ThemeColor.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Borders.TintAndShade` | `api/Excel.Borders.TintAndShade.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Borders.ThemeColor` | `api/Excel.Borders.ThemeColor.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Borders.TintAndShade` | `api/Excel.Borders.TintAndShade.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Borders.Value` | `api/Excel.Borders.Value.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Borders.Weight` | `api/Excel.Borders.Weight.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `BubbleScale` | `api/Excel.BubbleScale.md` | `REFERENCE_ALIAS` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -3440,7 +3440,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Range.AutoFilter` | `api/Excel.Range.AutoFilter.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.AutoFit` | `api/Excel.Range.AutoFit.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.AutoOutline` | `api/Excel.Range.AutoOutline.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Range.BorderAround` | `api/Excel.Range.BorderAround.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Range.BorderAround` | `api/Excel.Range.BorderAround.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Borders` | `api/Excel.Range.Borders.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Calculate` | `api/Excel.Range.Calculate.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.CalculateRowMajorOrder` | `api/Excel.Range.CalculateRowMajorOrder.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -3522,7 +3522,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Range.ID` | `api/Excel.Range.ID.md` | `MISSING` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.IndentLevel` | `api/Excel.Range.IndentLevel.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Insert` | `api/Excel.Range.Insert.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Range.InsertIndent` | `api/Excel.Range.InsertIndent.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Range.InsertIndent` | `api/Excel.Range.InsertIndent.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Interior` | `api/Excel.Range.Interior.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Item` | `api/Excel.Range.Item.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Justify` | `api/Excel.Range.Justify.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -3598,7 +3598,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Range.Subtotal` | `api/Excel.Range.Subtotal.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Summary` | `api/Excel.Range.Summary.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Table` | `api/Excel.Range.Table.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Range.Text` | `api/Excel.Range.Text.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Range.Text` | `api/Excel.Range.Text.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.TextToColumns` | `api/Excel.Range.TextToColumns.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Top` | `api/Excel.Range.Top.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Range.Ungroup` | `api/Excel.Range.Ungroup.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -4350,14 +4350,14 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Subscript` | `api/Excel.Subscript.md` | `REFERENCE_ALIAS` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Superscript` | `api/Excel.Superscript.md` | `REFERENCE_ALIAS` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `SurfaceGroup` | `api/Excel.SurfaceGroup.md` | `REFERENCE_ALIAS` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Tab.Application` | `api/Excel.Tab.Application.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Tab.Color` | `api/Excel.Tab.Color.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Tab.Application` | `api/Excel.Tab.Application.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Tab.Color` | `api/Excel.Tab.Color.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Tab.ColorIndex` | `api/Excel.Tab.ColorIndex.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Tab.Creator` | `api/Excel.Tab.Creator.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `HIGH` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Tab` | `api/Excel.Tab.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `NOT_APPLICABLE` |
-| `Tab.Parent` | `api/Excel.Tab.Parent.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Tab.ThemeColor` | `api/Excel.Tab.ThemeColor.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Tab.TintAndShade` | `api/Excel.Tab.TintAndShade.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Tab` | `api/Excel.Tab.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `NOT_APPLICABLE` |
+| `Tab.Parent` | `api/Excel.Tab.Parent.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Tab.ThemeColor` | `api/Excel.Tab.ThemeColor.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Tab.TintAndShade` | `api/Excel.Tab.TintAndShade.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `tableobject.adjustcolumnwidth` | `api/Excel.tableobject.adjustcolumnwidth.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `tableobject.application` | `api/Excel.tableobject.application.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `tableobject.creator` | `api/Excel.tableobject.creator.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `HIGH` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -4808,7 +4808,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Window.Caption` | `api/Excel.Window.Caption.md` | `PARTIAL` | `MEDIUM` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Window.Close` | `api/Excel.Window.Close.md` | `PARTIAL` | `MEDIUM` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Window.Creator` | `api/Excel.Window.Creator.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Window.DisplayFormulas` | `api/Excel.Window.DisplayFormulas.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Window.DisplayFormulas` | `api/Excel.Window.DisplayFormulas.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Window.DisplayGridlines` | `api/Excel.Window.DisplayGridlines.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Window.DisplayHeadings` | `api/Excel.Window.DisplayHeadings.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Window.DisplayHorizontalScrollBar` | `api/Excel.Window.DisplayHorizontalScrollBar.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -4952,7 +4952,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Workbook.Excel8CompatibilityMode` | `api/Excel.Workbook.Excel8CompatibilityMode.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Workbook.ExclusiveAccess` | `api/Excel.Workbook.ExclusiveAccess.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Workbook.ExportAsFixedFormat` | `api/Excel.Workbook.ExportAsFixedFormat.md` | `PARTIAL` | `MEDIUM` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Workbook.FileFormat` | `api/Excel.Workbook.FileFormat.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Workbook.FileFormat` | `api/Excel.Workbook.FileFormat.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Workbook.Final` | `api/Excel.Workbook.Final.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Workbook.FollowHyperlink` | `api/Excel.Workbook.FollowHyperlink.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Workbook.ForceFullCalculation` | `api/Excel.Workbook.ForceFullCalculation.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -5195,7 +5195,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Worksheet.Move` | `api/Excel.Worksheet.Move.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.Name` | `api/Excel.Worksheet.Name.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.Names` | `api/Excel.Worksheet.Names.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Worksheet.Next` | `api/Excel.Worksheet.Next.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Worksheet.Next` | `api/Excel.Worksheet.Next.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.OLEObjects` | `api/Excel.Worksheet.OLEObjects.md` | `MISSING` | `LOW` | `DEFERRED_LOW` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.Outline` | `api/Excel.Worksheet.Outline.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.PageSetup` | `api/Excel.Worksheet.PageSetup.md` | `PARTIAL` | `MEDIUM` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -5210,7 +5210,7 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Worksheet.PivotTables` | `api/Excel.Worksheet.PivotTables.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.PivotTableUpdate` | `api/Excel.Worksheet.PivotTableUpdate.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.PivotTableWizard` | `api/Excel.Worksheet.PivotTableWizard.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Worksheet.Previous` | `api/Excel.Worksheet.Previous.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Worksheet.Previous` | `api/Excel.Worksheet.Previous.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.PrintedCommentPages` | `api/Excel.Worksheet.PrintedCommentPages.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `MEDIUM` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.PrintOut` | `api/Excel.Worksheet.PrintOut.md` | `PARTIAL` | `MEDIUM` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.PrintPreview` | `api/Excel.Worksheet.PrintPreview.md` | `PARTIAL` | `MEDIUM` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
@@ -5234,13 +5234,13 @@ Rows in `MISSING`, `PARTIAL`, `PLATFORM_SERVICE_NEEDED`, `LEGACY_REVIEW` or `REF
 | `Worksheet.ShowAllData` | `api/Excel.Worksheet.ShowAllData.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.ShowDataForm` | `api/Excel.Worksheet.ShowDataForm.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.Sort` | `api/Excel.Worksheet.Sort.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Worksheet.StandardHeight` | `api/Excel.Worksheet.StandardHeight.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Worksheet.StandardHeight` | `api/Excel.Worksheet.StandardHeight.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.StandardWidth` | `api/Excel.Worksheet.StandardWidth.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Worksheet.Tab` | `api/Excel.Worksheet.Tab.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Worksheet.Tab` | `api/Excel.Worksheet.Tab.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `worksheet.tableupdate` | `api/Excel.worksheet.tableupdate.md` | `OUT_OF_SCOPE_GRIDCRAFT` | `HIGH` | `OUT_OF_SCOPE_GRIDCRAFT` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.TransitionExpEval` | `api/Excel.Worksheet.TransitionExpEval.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.TransitionFormEntry` | `api/Excel.Worksheet.TransitionFormEntry.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
-| `Worksheet.Type` | `api/Excel.Worksheet.Type.md` | `MISSING` | `HIGH` | `HIGH_REFERENCE_EXTENSION` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
+| `Worksheet.Type` | `api/Excel.Worksheet.Type.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.Unprotect` | `api/Excel.Worksheet.Unprotect.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.UsedRange` | `api/Excel.Worksheet.UsedRange.md` | `PARTIAL` | `HIGH` | `IMPLEMENTED_NATIVE_PARTIAL` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |
 | `Worksheet.Visible` | `api/Excel.Worksheet.Visible.md` | `PARTIAL` | `HIGH` | `ACCEPTED_REQUIRED_NATIVE` | `SOURCE_EXTRACTED_WITH_PROVENANCE` |

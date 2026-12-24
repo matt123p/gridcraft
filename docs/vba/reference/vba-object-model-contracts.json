@@ -9025,43 +9025,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Application.CentimetersToPoints#method",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Validate finite numeric inputs and VBA coercion/overflow. Reuse the existing point/inch convention.",
-        "evidence": [
-          {
-            "anchor": "* 72.0",
-            "path": "crates/vba/src/page_setup_api.rs"
-          }
-        ],
-        "group": "application-unit-conversions",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "The print/page-setup boundary already uses points at 72 points per inch. Pure scalar unit conversion needs no new product service.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Application.CentimetersToPoints",
       "implementation_family": "OM03::Application",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/application.rs::Bridge::application_state",
       "kind": "method",
       "member": "CentimetersToPoints",
       "owner": "Application",
       "packet": "OM03",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review application-unit-conversions: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Validate finite numeric inputs and VBA coercion/overflow. Reuse the existing point/inch convention.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM03: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "NOT_APPLICABLE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM03",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": "Double",
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -9086,7 +9073,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.centimeterstopoints",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -12316,47 +12303,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Application.DisplayFormulaBar#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Project the same preference; preserve headless operation and do not create a second VBA setting.",
-        "evidence": [
-          {
-            "anchor": "pub fn specs()",
-            "path": "crates/engine/src/cmd/view.rs"
-          },
-          {
-            "anchor": "pub struct Prefs",
-            "path": "crates/engine/src/lib.rs"
-          }
-        ],
-        "group": "application-formula-bar",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "view.formulaBar already reads/writes Session.prefs.formula_bar without requiring a workbook.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Application.DisplayFormulaBar",
       "implementation_family": "OM07::Application",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/application.rs::Bridge::application_state",
       "kind": "property",
       "member": "DisplayFormulaBar",
       "owner": "Application",
       "packet": "OM07",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review application-formula-bar: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Project the same preference; preserve headless operation and do not create a second VBA setting.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM07: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM07",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -12379,7 +12349,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.displayformulabar",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -16748,43 +16718,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Application.InchesToPoints#method",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Validate finite numeric inputs and VBA coercion/overflow. Reuse the existing point/inch convention.",
-        "evidence": [
-          {
-            "anchor": "* 72.0",
-            "path": "crates/vba/src/page_setup_api.rs"
-          }
-        ],
-        "group": "application-unit-conversions",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "The print/page-setup boundary already uses points at 72 points per inch. Pure scalar unit conversion needs no new product service.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Application.InchesToPoints",
       "implementation_family": "OM03::Application",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/application.rs::Bridge::application_state",
       "kind": "method",
       "member": "InchesToPoints",
       "owner": "Application",
       "packet": "OM03",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review application-unit-conversions: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Validate finite numeric inputs and VBA coercion/overflow. Reuse the existing point/inch convention.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM03: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "NOT_APPLICABLE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM03",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": "Double",
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -16809,7 +16766,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.inchestopoints",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -25522,43 +25479,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Application.SheetsInNewWorkbook#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Preserve native limits and affect newly created workbooks only; do not mutate existing sheet collections.",
-        "evidence": [
-          {
-            "anchor": "self.new_workbook_with_sheets(self.prefs.sheets_in_new_workbook.clamp(1, 255))",
-            "path": "crates/engine/src/lib.rs"
-          }
-        ],
-        "group": "application-new-sheet-count",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Session.new_workbook uses prefs.sheets_in_new_workbook with native 1..255 bounds.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Application.SheetsInNewWorkbook",
       "implementation_family": "OM03::Application",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/application.rs::Bridge::application_state",
       "kind": "property",
       "member": "SheetsInNewWorkbook",
       "owner": "Application",
       "packet": "OM03",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review application-new-sheet-count: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Preserve native limits and affect newly created workbooks only; do not mutate existing sheet collections.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM03: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM03",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -25581,7 +25525,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.sheetsinnewworkbook",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -28642,47 +28586,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Application.UserName#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Project the real preference for subsequent operations; do not rewrite existing authors or emulate an Office account identity.",
-        "evidence": [
-          {
-            "anchor": "wb.props.author = self.prefs.user_name.clone();",
-            "path": "crates/engine/src/lib.rs"
-          },
-          {
-            "anchor": "s.prefs.user_name.clone()",
-            "path": "crates/engine/src/cmd/insert/links.rs"
-          }
-        ],
-        "group": "application-author-preference",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Session.prefs.user_name actually supplies authors for new workbooks, notes and comment replies.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Application.UserName",
       "implementation_family": "OM03::Application",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/application.rs::Bridge::application_state",
       "kind": "property",
       "member": "UserName",
       "owner": "Application",
       "packet": "OM03",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review application-author-preference: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Project the real preference for subsequent operations; do not rewrite existing authors or emulate an Office account identity.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM03: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM03",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -28705,7 +28632,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.application.username",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -42692,47 +42619,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Border.ThemeColor#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Extend existing border handles and mixed-value semantics without introducing a palette.",
-        "evidence": [
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "impl Bridge",
-            "path": "crates/vba/src/format_api.rs"
-          }
-        ],
-        "group": "border-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native Color::Theme stores theme slot and tint; border style patches use native commands.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Border.ThemeColor",
       "implementation_family": "OM05::Border",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/format_api.rs::Bridge::format_api",
       "kind": "property",
       "member": "ThemeColor",
       "owner": "Border",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review border-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Extend existing border handles and mixed-value semantics without introducing a palette.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -42755,7 +42665,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.border.themecolor",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -42768,47 +42678,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Border.TintAndShade#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Extend existing border handles and mixed-value semantics without introducing a palette.",
-        "evidence": [
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "impl Bridge",
-            "path": "crates/vba/src/format_api.rs"
-          }
-        ],
-        "group": "border-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native Color::Theme stores theme slot and tint; border style patches use native commands.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Border.TintAndShade",
       "implementation_family": "OM05::Border",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/format_api.rs::Bridge::format_api",
       "kind": "property",
       "member": "TintAndShade",
       "owner": "Border",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review border-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Extend existing border handles and mixed-value semantics without introducing a palette.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -42831,7 +42724,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.border.tintandshade",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -43594,47 +43487,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Borders.ThemeColor#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Extend existing border handles and mixed-value semantics without introducing a palette.",
-        "evidence": [
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "impl Bridge",
-            "path": "crates/vba/src/format_api.rs"
-          }
-        ],
-        "group": "border-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native Color::Theme stores theme slot and tint; border style patches use native commands.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Borders.ThemeColor",
       "implementation_family": "OM05::Borders",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/format_api.rs::Bridge::format_api",
       "kind": "property",
       "member": "ThemeColor",
       "owner": "Borders",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review border-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Extend existing border handles and mixed-value semantics without introducing a palette.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -43657,7 +43533,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.borders.themecolor",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -43670,47 +43546,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Borders.TintAndShade#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Extend existing border handles and mixed-value semantics without introducing a palette.",
-        "evidence": [
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "impl Bridge",
-            "path": "crates/vba/src/format_api.rs"
-          }
-        ],
-        "group": "border-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native Color::Theme stores theme slot and tint; border style patches use native commands.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Borders.TintAndShade",
       "implementation_family": "OM05::Borders",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/format_api.rs::Bridge::format_api",
       "kind": "property",
       "member": "TintAndShade",
       "owner": "Borders",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review border-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Extend existing border handles and mixed-value semantics without introducing a palette.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -43733,7 +43592,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.borders.tintandshade",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -231181,47 +231040,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Range.BorderAround#method",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Respect mutually exclusive Excel options, multi-area budgets, captured receiver, protection and one undo group; no ColorIndex palette is added.",
-        "evidence": [
-          {
-            "anchor": "fn borders",
-            "path": "crates/engine/src/cmd/format.rs"
-          },
-          {
-            "anchor": "impl Bridge",
-            "path": "crates/vba/src/format_api.rs"
-          }
-        ],
-        "group": "range-border-around",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native home.borders accepts edge presets, style and RGB/theme color; existing border handles use those commands.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Range.BorderAround",
       "implementation_family": "OM05::Range",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/format_api.rs::Bridge::format_api",
       "kind": "method",
       "member": "BorderAround",
       "owner": "Range",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review range-border-around: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Respect mutually exclusive Excel options, multi-area budgets, captured receiver, protection and one undo group; no ColorIndex palette is added.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "NOT_APPLICABLE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": "Variant",
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -231250,7 +231092,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.borderaround",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -237340,47 +237182,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Range.InsertIndent#method",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Text needs Excel multi-cell mixed/Null rules and a declared width/rendering boundary. InsertIndent must use the existing command limits and protection, with captured-sheet context.",
-        "evidence": [
-          {
-            "anchor": "fn cell_get",
-            "path": "crates/engine/src/cmd/inspect.rs"
-          },
-          {
-            "anchor": "fn indent",
-            "path": "crates/engine/src/cmd/format.rs"
-          }
-        ],
-        "group": "range-text-and-indent",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "cell.get exposes formatted display text; native indent commands update alignment.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Range.InsertIndent",
       "implementation_family": "OM05::Range",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/format_api.rs::Bridge::format_api",
       "kind": "method",
       "member": "InsertIndent",
       "owner": "Range",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review range-text-and-indent: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Text needs Excel multi-cell mixed/Null rules and a declared width/rendering boundary. InsertIndent must use the existing command limits and protection, with captured-sheet context.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "NOT_APPLICABLE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -237405,7 +237230,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.insertindent",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -244189,47 +244014,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Range.Text#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Text needs Excel multi-cell mixed/Null rules and a declared width/rendering boundary. InsertIndent must use the existing command limits and protection, with captured-sheet context.",
-        "evidence": [
-          {
-            "anchor": "fn cell_get",
-            "path": "crates/engine/src/cmd/inspect.rs"
-          },
-          {
-            "anchor": "fn indent",
-            "path": "crates/engine/src/cmd/format.rs"
-          }
-        ],
-        "group": "range-text-and-indent",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "cell.get exposes formatted display text; native indent commands update alignment.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Range.Text",
       "implementation_family": "OM07::Range",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/objects.rs::Bridge::invoke_object",
       "kind": "property",
       "member": "Text",
       "owner": "Range",
       "packet": "OM07",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review range-text-and-indent: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Text needs Excel multi-cell mixed/Null rules and a declared width/rendering boundary. InsertIndent must use the existing command limits and protection, with captured-sheet context.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM07: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM07",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -244252,7 +244060,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.range.text",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -296583,51 +296391,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Tab.Application#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          }
-        ],
-        "group": "tab-rgb-and-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Tab.Application",
       "implementation_family": "OM04::Tab",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/tab_api.rs::Bridge::tab_api",
       "kind": "property",
       "member": "Application",
       "owner": "Tab",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review tab-rgb-and-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -296650,7 +296437,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.tab.application",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -296663,51 +296450,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Tab.Color#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          }
-        ],
-        "group": "tab-rgb-and-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Tab.Color",
       "implementation_family": "OM04::Tab",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/tab_api.rs::Bridge::tab_api",
       "kind": "property",
       "member": "Color",
       "owner": "Tab",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review tab-rgb-and-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -296730,7 +296496,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.tab.color",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -296878,50 +296644,34 @@
       "canonical_contract_key": "Excel::Tab#object",
       "dependencies": [],
       "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "dispatch_evidence": "reachable nominal receiver; source member/option support remains independent",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          }
-        ],
-        "group": "tab-rgb-and-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Tab",
       "implementation_family": "OM04::Tab",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/types.rs::references",
       "kind": "object",
       "member": "",
       "owner": "Tab",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review tab-rgb-and-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "NOT_APPLICABLE",
+      "receiver_witness": [
+        "Application",
+        "Application.ActiveSheet",
+        "Worksheet.Tab"
+      ],
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "NOT_APPLICABLE",
       "signatures": [],
@@ -296939,7 +296689,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.tab",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -296952,51 +296702,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Tab.Parent#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          }
-        ],
-        "group": "tab-rgb-and-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Tab.Parent",
       "implementation_family": "OM04::Tab",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/tab_api.rs::Bridge::tab_api",
       "kind": "property",
       "member": "Parent",
       "owner": "Tab",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review tab-rgb-and-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -297019,7 +296748,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.tab.parent",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -297032,51 +296761,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Tab.ThemeColor#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          }
-        ],
-        "group": "tab-rgb-and-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Tab.ThemeColor",
       "implementation_family": "OM04::Tab",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/tab_api.rs::Bridge::tab_api",
       "kind": "property",
       "member": "ThemeColor",
       "owner": "Tab",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review tab-rgb-and-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -297099,7 +296807,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.tab.themecolor",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -297112,51 +296820,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Tab.TintAndShade#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub enum Color",
-            "path": "crates/model/src/style.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          }
-        ],
-        "group": "tab-rgb-and-theme",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Native tab colors use the shared RGB/theme/tint Color representation and sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Tab.TintAndShade",
       "implementation_family": "OM04::Tab",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/tab_api.rs::Bridge::tab_api",
       "kind": "property",
       "member": "TintAndShade",
       "owner": "Tab",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review tab-rgb-and-theme: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Add an identity-bearing receiver first; preserve native validation, reset/no-color behavior and existing command protection/undo. No palette-index API is implied.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -297179,7 +296866,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.tab.tintandshade",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -326490,51 +326177,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Window.DisplayFormulas#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Use actual sheet-backed window views; independent Excel window state is unavailable. Preserve existing OM08 context/lifetime rules.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub fn specs()",
-            "path": "crates/engine/src/cmd/formulas.rs"
-          },
-          {
-            "anchor": "impl Bridge",
-            "path": "crates/vba/src/window_api.rs"
-          }
-        ],
-        "group": "formula-display",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Sheet.show_formulas is persisted native state and formulas.showFormulas already changes it.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Window.DisplayFormulas",
       "implementation_family": "OM07::Window",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/window_api.rs::Bridge::window_api",
       "kind": "property",
       "member": "DisplayFormulas",
       "owner": "Window",
       "packet": "OM07",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review formula-display: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Use actual sheet-backed window views; independent Excel window state is unavailable. Preserve existing OM08 context/lifetime rules.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM07: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_WRITE",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM07",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -326557,7 +326223,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.window.displayformulas",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -337996,47 +337662,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Workbook.FileFormat#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "Map only known formats and define unsaved-document behavior; do not claim that every readable format is writable.",
-        "evidence": [
-          {
-            "anchor": "pub content_kind:",
-            "path": "crates/engine/src/lib.rs"
-          },
-          {
-            "anchor": "pub enum FileKind",
-            "path": "crates/engine/src/io.rs"
-          }
-        ],
-        "group": "workbook-file-format",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "DocState.content_kind and native FileKind/path detection retain actual file format provenance.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Workbook.FileFormat",
       "implementation_family": "OM05::Workbook",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/lifecycle.rs::Bridge::lifecycle",
       "kind": "property",
       "member": "FileFormat",
       "owner": "Workbook",
       "packet": "OM05",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review workbook-file-format: ELIGIBLE_NATIVE; not a new accepted runtime obligation. Map only known formats and define unsaved-document behavior; do not claim that every readable format is writable.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM05: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM05",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -338059,7 +337708,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.fileformat",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -357641,51 +357290,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Worksheet.Next#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
-        "evidence": [
-          {
-            "anchor": "pub struct Workbook",
-            "path": "crates/model/src/workbook.rs"
-          },
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "impl",
-            "path": "crates/vba/src/types.rs"
-          }
-        ],
-        "group": "worksheet-neighbours-and-kind",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Workbook.sheets has ordered identities; Sheet stores its default row height in 96-DPI pixels and represents an ordinary worksheet.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Worksheet.Next",
       "implementation_family": "OM04::Worksheet",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/objects.rs::Bridge::invoke_object",
       "kind": "property",
       "member": "Next",
       "owner": "Worksheet",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review worksheet-neighbours-and-kind: ELIGIBLE_NATIVE; not a new accepted runtime obligation. No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -357708,7 +357336,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.next",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -359209,51 +358837,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Worksheet.Previous#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
-        "evidence": [
-          {
-            "anchor": "pub struct Workbook",
-            "path": "crates/model/src/workbook.rs"
-          },
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "impl",
-            "path": "crates/vba/src/types.rs"
-          }
-        ],
-        "group": "worksheet-neighbours-and-kind",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Workbook.sheets has ordered identities; Sheet stores its default row height in 96-DPI pixels and represents an ordinary worksheet.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Worksheet.Previous",
       "implementation_family": "OM04::Worksheet",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/objects.rs::Bridge::invoke_object",
       "kind": "property",
       "member": "Previous",
       "owner": "Worksheet",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review worksheet-neighbours-and-kind: ELIGIBLE_NATIVE; not a new accepted runtime obligation. No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -359276,7 +358883,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.previous",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -361446,51 +361053,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Worksheet.StandardHeight#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
-        "evidence": [
-          {
-            "anchor": "pub struct Workbook",
-            "path": "crates/model/src/workbook.rs"
-          },
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "impl",
-            "path": "crates/vba/src/types.rs"
-          }
-        ],
-        "group": "worksheet-neighbours-and-kind",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Workbook.sheets has ordered identities; Sheet stores its default row height in 96-DPI pixels and represents an ordinary worksheet.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Worksheet.StandardHeight",
       "implementation_family": "OM04::Worksheet",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/objects.rs::Bridge::invoke_object",
       "kind": "property",
       "member": "StandardHeight",
       "owner": "Worksheet",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review worksheet-neighbours-and-kind: ELIGIBLE_NATIVE; not a new accepted runtime obligation. No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -361513,7 +361099,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.standardheight",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -361610,51 +361196,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Worksheet.Tab#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "A new Tab handle must capture sheet identity, reject stale/deleted/recreated sheets and share native protection/undo. Palette ColorIndex remains outside this candidate.",
-        "evidence": [
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "pub(super) fn tab_color",
-            "path": "crates/engine/src/cmd/sheet/tabs.rs"
-          },
-          {
-            "anchor": "tab_color",
-            "path": "crates/ui-egui/src/tabs.rs"
-          }
-        ],
-        "group": "worksheet-tab",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Sheet.tab_color is rendered by the sheet tabs and edited through sheet.tabColor.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Worksheet.Tab",
       "implementation_family": "OM04::Worksheet",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/tab_api.rs::Bridge::tab_api",
       "kind": "property",
       "member": "Tab",
       "owner": "Worksheet",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review worksheet-tab: ELIGIBLE_NATIVE; not a new accepted runtime obligation. A new Tab handle must capture sheet identity, reject stale/deleted/recreated sheets and share native protection/undo. Palette ColorIndex remains outside this candidate.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -361677,7 +361242,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.tab",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
@@ -361916,51 +361481,30 @@
       "cancellation_parameters": [],
       "canonical_contract_key": "Excel::Worksheet.Type#property",
       "dependencies": [],
-      "descriptor_availability": null,
-      "dispatch_evidence": "none",
+      "descriptor_availability": "IMPLEMENTED",
+      "dispatch_evidence": "shared-member-descriptor",
       "eligibility": "ELIGIBLE_EXISTING",
       "enum_alias_review": "NOT_APPLICABLE",
       "enum_aliases": [],
       "enum_type": null,
       "enum_values": [],
       "enum_values_complete": false,
-      "extension_capability_review": {
-        "boundary": "No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
-        "evidence": [
-          {
-            "anchor": "pub struct Workbook",
-            "path": "crates/model/src/workbook.rs"
-          },
-          {
-            "anchor": "pub struct Sheet",
-            "path": "crates/model/src/sheet.rs"
-          },
-          {
-            "anchor": "impl",
-            "path": "crates/vba/src/types.rs"
-          }
-        ],
-        "group": "worksheet-neighbours-and-kind",
-        "ledger": "docs/vba/reference/vba-object-model-high-extension-review.json",
-        "native_backing": "Workbook.sheets has ordered identities; Sheet stores its default row height in 96-DPI pixels and represents an ordinary worksheet.",
-        "status": "ELIGIBLE_NATIVE"
-      },
       "id": "Worksheet.Type",
       "implementation_family": "OM04::Worksheet",
-      "implementation_symbol": null,
+      "implementation_symbol": "crates/vba/src/objects.rs::Bridge::invoke_object",
       "kind": "property",
       "member": "Type",
       "owner": "Worksheet",
       "packet": "OM04",
       "platform_notes": [],
       "platform_review": "SOURCE_REVIEWED",
-      "profile": null,
-      "profile_review": "High extension capability review worksheet-neighbours-and-kind: ELIGIBLE_NATIVE; not a new accepted runtime obligation. No activation during neighbour reads; boundary returns Nothing. Convert height to points and report only supported worksheet kinds.",
+      "profile": "GridCraft.Excel.v1",
+      "profile_review": "OM04: existing adapter metadata/runtime subset; exact Microsoft options are not certified",
       "read_write": "READ_ONLY",
       "related_member_ids": [],
       "required_for_profile": false,
       "resolved_packet": "OM04",
-      "result_state": "MISSING",
+      "result_state": "PARTIAL",
       "return_type": null,
       "signature_review": "SOURCE_EXTRACTED_WITH_PROVENANCE",
       "signatures": [
@@ -361983,7 +361527,7 @@
       "syntax_member_aliases": [],
       "test_ids": [],
       "url": "https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.type",
-      "v1_disposition": "HIGH_REFERENCE_EXTENSION",
+      "v1_disposition": "IMPLEMENTED_NATIVE_PARTIAL",
       "v1_priority": "HIGH"
     },
     {
