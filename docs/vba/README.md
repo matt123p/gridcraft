@@ -17,8 +17,8 @@ receipts below describe their recorded revisions, rather than the current merge.
 See the [main synchronization validation](validation.md) for current checks and
 the remaining full-CI limitation.
 
-Cargo dependencies use tiny-vba tag `v0.0.3`, resolved in `Cargo.lock` to
-`1a79080db6b67ac531f282e391c97959ba52f1ba`.
+Cargo dependencies use tiny-vba tag `v0.0.4`, resolved in `Cargo.lock` to
+`977c5c956c4f91e8fbd6105612fc0aa1d1a6858e`.
 
 Previous tagged runtime (2026-11-09): tiny-vba `v0.0.1` resolved to
 `ac10617b5ee9d9112e5accffd07d6f6d1d9fb76b`.
