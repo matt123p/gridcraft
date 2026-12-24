@@ -2,7 +2,7 @@
 //! GridCraft's existing hidden-name storage owns package round trips, undo and recording.
 use super::{
     AtomicU64, BTreeMap, Bridge, Completion, Host, HostCall, HostResult, Ide, InvokeKind, MAX_CELLS, Object, Reply, Result, Session, Value,
-    diagnostic, failure, objects, ranges, types, values,
+    diagnostic, failure, objects, ranges, runtime_services, types, values,
 };
 use gridcraft_engine::{
     calc::CustomFunctions,
@@ -520,6 +520,12 @@ impl CustomFunctions for Functions {
             return fail();
         };
         if vm.set_string_comparison_service(Arc::new(vba_runtime::BinaryStringComparisonService), intrinsic_context).is_err() {
+            return fail();
+        }
+        if vm.set_clock_service(Arc::new(runtime_services::HostClock)).is_err() {
+            return fail();
+        }
+        if vm.set_date_conversion_service(Arc::new(runtime_services::HostDateConversion)).is_err() {
             return fail();
         }
         let saved_state = self.states.lock().ok().and_then(|states| states.get(&name.to_ascii_uppercase()).cloned());

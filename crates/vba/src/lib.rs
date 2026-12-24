@@ -42,6 +42,7 @@ mod project_host;
 mod protection_api;
 mod ranges;
 mod references;
+mod runtime_services;
 mod scenario_api;
 mod search;
 mod structure;
@@ -304,6 +305,8 @@ impl Bridge {
         let comparison_context =
             vba_vm::IntrinsicContextConfig::new("invariant".into(), "Gregorian".into(), "UTF-16".into(), usize::BITS as u8).map_err(diagnostic)?;
         ide.configure_string_comparison_service(Arc::new(vba_runtime::BinaryStringComparisonService), comparison_context).map_err(diagnostic)?;
+        ide.configure_clock_service(Arc::new(runtime_services::HostClock)).map_err(diagnostic)?;
+        ide.configure_date_conversion_service(Arc::new(runtime_services::HostDateConversion)).map_err(diagnostic)?;
         if let Ok(mut names) = self.document_code_names.write() {
             names.clear();
             names.extend(ide.modules.iter().filter_map(|module| {
