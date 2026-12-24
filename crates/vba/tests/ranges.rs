@@ -678,7 +678,7 @@ End Sub"#;
     s.execute("sheet.activate", serde_json::json!({"sheet":0}))?;
     let mut b = Bridge::new(&s)?;
     b.consent(true);
-    std::sync::Arc::make_mut(&mut s.doc_mut()?.wb).names.extend([
+    std::sync::Arc::make_mut(&mut s.doc_mut()?.wb).names_mut().extend([
         gridcraft_engine::model::DefinedName {
             identity: Default::default(),
             name: "LocalBlock".into(),

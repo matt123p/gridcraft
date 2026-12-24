@@ -34,7 +34,11 @@ pub(super) fn shape_fill(s: &mut Session, p: &Json) -> Result<Json> {
 
 pub(super) fn shape_outline(s: &mut Session, p: &Json) -> Result<Json> {
     let color = super::super::format::color_param(p.get("color")).ok_or_else(|| bad("shape color", "invalid color"))?;
-    with_shape(s, p, |sh| sh.line = color)
+    with_shape(s, p, |sh| {
+        sh.line = color;
+        // Choosing an outline makes it visible, also on a shape imported as having none.
+        sh.format.no_line = false;
+    })
 }
 
 fn with_shape(s: &mut Session, p: &Json, f: impl FnOnce(&mut Shape)) -> Result<Json> {

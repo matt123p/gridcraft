@@ -53,7 +53,11 @@ fn function_picker_keeps_stored_vba_functions_in_the_typed_catalogue() {
     h.run_steps(2);
     h.get_by_label("   OK   ").click();
     h.run_steps(3);
-    assert_eq!(h.state().editor.as_ref().map(|editor| editor.text.as_str()), Some("=Triple("));
+    assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("functionArguments"));
+    assert_eq!(h.state().editor.as_ref().map(|editor| editor.text.as_str()), Some("=Triple()"));
+    h.input_mut().events.push(egui::Event::Text("4".into()));
+    h.run_steps(3);
+    assert_eq!(h.state().editor.as_ref().map(|editor| editor.text.as_str()), Some("=Triple(4)"));
 }
 #[test]
 fn button_and_toolbar_assignment_are_persistent_undoable_and_public_only() {

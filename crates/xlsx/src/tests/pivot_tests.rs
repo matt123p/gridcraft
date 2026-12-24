@@ -88,7 +88,7 @@ fn workbook() -> Workbook {
         connection_id: None,
         query_table: None,
     });
-    wb.names.push(DefinedName {
+    wb.names_mut().push(DefinedName {
         identity: Default::default(),
         name: "SalesData".into(),
         scope: None,

@@ -728,7 +728,7 @@ fn poll_print_io(app: &mut SheetApp, ctx: &egui::Context) {
                     Ok(Some(PrintResponse::Printer(printer.to_owned())))
                 }
                 Op::SetPrinter(name) => {
-                    crate::printing::settings(&mut app.printing, &json!({"printer":name}), app.services.printers.as_ref())?;
+                    crate::printing::settings(&mut app.printing, &mut app.print_pages, &json!({"printer":name}), app.services.printers.as_ref())?;
                     Ok(Some(PrintResponse::Done))
                 }
                 Op::Download { pdf, filename } => {

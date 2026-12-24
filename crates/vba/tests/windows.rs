@@ -344,9 +344,8 @@ End Sub"#,
     s.execute("view.customViews", json!({"save":"Broken"}))?;
     s.execute("sheet.activate", json!({"sheet":0}))?;
     let wb = std::sync::Arc::make_mut(&mut s.doc_mut()?.wb);
-    let n = wb.names.iter_mut().find(|n| n.name == "_sc_custom_views").ok_or("view")?;
     let value = json!({"Broken":{"sheet":1,"selection":"A1","zoom":999,"freeze":null}}).to_string();
-    n.formula = format!("\"{}\"", value.replace('"', "\"\""));
+    wb.names_mut().iter_mut().find(|n| n.name == "_sc_custom_views").ok_or("view")?.formula = format!("\"{}\"", value.replace('"', "\"\""));
     finish(&mut s, &mut b, &mut ide)
 }
 #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]

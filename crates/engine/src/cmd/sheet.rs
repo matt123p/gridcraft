@@ -362,11 +362,33 @@ fn delete_areas(s: &Session, p: &Json, axis: Axis) -> Result<Vec<(u32, u32)>> {
     Ok(merged.into_iter().rev().map(|(a, b)| (a, b - a + 1)).collect())
 }
 
-fn delete_lines(s: &mut Session, p: &Json, axis: Axis) -> Result<Json> {
-    let areas = delete_areas(s, p, axis)?;
-    apply_delete_lines(s, target_sheet(s, p)?, areas, axis)
+/// When a worksheet row deletion takes an entire table body between a surviving header and total,
+/// the first body row stays. Only the cells inside the table are cleared on that row.
+fn retained_table_body_rows(sh: &Sheet, areas: &[(u32, u32)]) -> Vec<RangeRef> {
+    let deletes = |row| areas.iter().any(|&(first, count)| row >= first && row - first < count);
+    sh.tables
+        .iter()
+        .filter_map(|t| {
+            let header = t.header_range()?;
+            let body = t.data_range()?;
+            let totals = t.totals_range()?;
+            if deletes(header.start.row) || deletes(totals.start.row) || !areas.contains(&(body.start.row, body.height())) {
+                return None;
+            }
+            Some(RangeRef::new(body.start, CellRef::new(body.start.row, body.end.col)))
+        })
+        .collect()
 }
-fn apply_delete_lines(s: &mut Session, sheet: usize, areas: Vec<(u32, u32)>, axis: Axis) -> Result<Json> {
+
+fn delete_lines(s: &mut Session, p: &Json, axis: Axis) -> Result<Json> {
+    delete_sheet_lines(s, p, axis, true)
+}
+
+fn delete_sheet_lines(s: &mut Session, p: &Json, axis: Axis, preserve_table_body: bool) -> Result<Json> {
+    let areas = delete_areas(s, p, axis)?;
+    apply_delete_lines(s, target_sheet(s, p)?, areas, axis, preserve_table_body)
+}
+fn apply_delete_lines(s: &mut Session, sheet: usize, areas: Vec<(u32, u32)>, axis: Axis, preserve_table_body: bool) -> Result<Json> {
     for &(at, count) in &areas {
         check_lines_protection_on(s, sheet, axis, at, count, false)?;
     }
@@ -383,8 +405,27 @@ fn apply_delete_lines(s: &mut Session, sheet: usize, areas: Vec<(u32, u32)>, axi
     let out = edit(s, |cx| {
         let name = cx.wb.sheet(sheet).map(|s| s.name.clone()).unwrap_or_default();
         cx.protection_checked = true;
+        let mut areas = areas;
         {
             let sh = cx.sheet_mut(sheet)?;
+            if axis == Axis::Rows && preserve_table_body {
+                let retained = retained_table_body_rows(sh, &areas);
+                areas.retain_mut(|(at, count)| {
+                    if retained.iter().any(|row| row.start.row == *at) {
+                        *at += 1;
+                        *count -= 1;
+                    }
+                    *count > 0
+                });
+                for row in retained {
+                    for (at, mut cell) in sh.take_cells(row) {
+                        cell.value = gridcraft_core::Value::Empty;
+                        cell.formula = None;
+                        cell.py = None;
+                        sh.cells.set(at, cell);
+                    }
+                }
+            }
             // Cells move once, past every deleted area above or left of them.
             let ascending: Vec<(u32, u32)> = areas.iter().rev().copied().collect();
             match axis {
@@ -582,8 +623,8 @@ fn delete_cells(s: &mut Session, p: &Json) -> Result<Json> {
     let shift = str_param(p, "shift").unwrap_or("up");
     let r = target_range(s, p)?;
     match shift {
-        "row" | "entireRow" => return apply_delete_lines(s, target_sheet(s, p)?, vec![(r.start.row, r.height())], Axis::Rows),
-        "column" | "entireColumn" => return apply_delete_lines(s, target_sheet(s, p)?, vec![(r.start.col, r.width())], Axis::Cols),
+        "row" | "entireRow" => return apply_delete_lines(s, target_sheet(s, p)?, vec![(r.start.row, r.height())], Axis::Rows, true),
+        "column" | "entireColumn" => return apply_delete_lines(s, target_sheet(s, p)?, vec![(r.start.col, r.width())], Axis::Cols, true),
         _ => {}
     }
     apply_delete_cells(s, target_sheet(s, p)?, r, shift == "left")
@@ -639,6 +680,14 @@ fn insert_copied_cells(s: &mut Session, p: &Json) -> Result<Json> {
     if cut && !rows && !cols {
         return Err(EngineError::Other("Insert Cut Cells works on whole rows or columns; cut whole rows or columns, or use Paste.".into()));
     }
+    // A cut works on the live workbook, where tab edits since the cut may have moved its sheet.
+    let original = clip.clone();
+    let mut clip = clip;
+    if cut {
+        let Some(live) = clip.live_sheet(&d.wb) else { return Err(EngineError::Other("The cut cells' sheet no longer exists.".into())) };
+        clip.sheet = live;
+        clip.wb = d.wb.clone();
+    }
     // A moved block can't be inserted inside itself.
     if cut && clip.sheet == sheet {
         let inside = if rows { at.row > sel.start.row && at.row <= sel.end.row } else { at.col > sel.start.col && at.col <= sel.end.col };
@@ -669,7 +718,7 @@ fn insert_copied_cells(s: &mut Session, p: &Json) -> Result<Json> {
             d.wb = before.0;
             d.selection = before.1;
             d.calc.rebuild(&d.wb);
-            s.clipboard = Some(clip);
+            s.clipboard = Some(original);
             Err(e)
         }
     }
@@ -722,9 +771,11 @@ fn insert_copied_steps(s: &mut Session, clip: &crate::Clipboard, sheet: usize, a
     }
     // Close the gap the moved lines left behind.
     let (removed, before_dest) = if rows {
-        s.execute(
-            "home.deleteRows",
-            json!({"rows": format!("{}:{}", source_lines.start.row as u64 + 1, source_lines.end.row as u64 + 1), "sheet": clip.sheet}),
+        delete_sheet_lines(
+            s,
+            &json!({"rows": format!("{}:{}", source_lines.start.row as u64 + 1, source_lines.end.row as u64 + 1), "sheet": clip.sheet}),
+            Axis::Rows,
+            false,
         )?;
         (source_lines.height(), clip.sheet == sheet && source_lines.start.row < inserted.start.row)
     } else {
@@ -1050,8 +1101,8 @@ pub(crate) fn structure(s: &mut Session, sheet: usize, r: RangeRef, operation: c
     match operation {
         InsertRows => apply_insert_lines(s, sheet, r.start.row, r.height(), Axis::Rows),
         InsertColumns => apply_insert_lines(s, sheet, r.start.col, r.width(), Axis::Cols),
-        DeleteRows => apply_delete_lines(s, sheet, vec![(r.start.row, r.height())], Axis::Rows),
-        DeleteColumns => apply_delete_lines(s, sheet, vec![(r.start.col, r.width())], Axis::Cols),
+        DeleteRows => apply_delete_lines(s, sheet, vec![(r.start.row, r.height())], Axis::Rows, true),
+        DeleteColumns => apply_delete_lines(s, sheet, vec![(r.start.col, r.width())], Axis::Cols, true),
         InsertDown => apply_insert_cells(s, sheet, r, false),
         InsertRight => apply_insert_cells(s, sheet, r, true),
         DeleteUp => apply_delete_cells(s, sheet, r, false),
