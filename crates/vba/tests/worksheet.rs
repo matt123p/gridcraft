@@ -321,3 +321,20 @@ End Function
     assert_eq!(cell(&s, "B2"), Value::Number(40.0));
     Ok(())
 }
+
+#[test]
+fn worksheet_paramarray_binds_empty_and_variable_length_tails() -> R {
+    let (mut s, _, _, _bridge) = setup(
+        r#"Public Function TailSize(ParamArray items() As Variant) As Long
+TailSize = UBound(items) + 1
+End Function
+Public Function Combine(first As Double, ParamArray extra() As Variant) As Double
+Combine = first + extra(0) + extra(1)
+End Function"#,
+    )?;
+    for (address, formula, expected) in [("A1", "=TailSize()", 0.), ("A2", "=TailSize(7,8,9)", 3.), ("A3", "=Combine(10,20,30)", 60.)] {
+        s.execute("cell.set", json!({"cell":address,"input":formula}))?;
+        assert_eq!(cell(&s, address), Value::Number(expected), "{formula}");
+    }
+    Ok(())
+}

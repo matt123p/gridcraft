@@ -1137,7 +1137,18 @@ pub fn macro_picker(app: &mut SheetApp, ui: &mut egui::Ui, values: &mut serde_js
             e.visible = false;
         }
     }
-    let entries = app.vba.as_ref().and_then(|e| Project::from_ide(&e.project.ide, None).and_then(|p| p.entries()).ok()).unwrap_or_default();
+    let Some(editor) = app.vba.as_ref() else { return false };
+    if app.session.active().is_none_or(|doc| doc.uid != editor.project.bridge.document()) {
+        ui.label("Close the VBA project in the other workbook first.");
+        return false;
+    }
+    let entries = match Project::ide_entries(&editor.project.ide) {
+        Ok(entries) => entries,
+        Err(e) => {
+            ui.label(error(e));
+            return false;
+        }
+    };
     let names: Vec<_> = entries.into_iter().filter(|e| !e.function).map(|e| e.name).collect();
     let mut selected = values.get("macro").and_then(Json::as_str).map(str::to_string).unwrap_or_else(|| names.first().cloned().unwrap_or_default());
     let label = ui.label("Macro name:");

@@ -1863,3 +1863,62 @@ fn malformed_native_package_resources_refuse_without_document_mutation() {
         assert_eq!(session.doc().unwrap().wb.vba_project.as_deref().map(Vec::as_slice), Some(malformed.as_slice()));
     }
 }
+
+/// Compare every stream, including form resources which do not contain VBA source.
+/// This deliberately does not use a rebuilt file for production writeback.
+#[test]
+fn craft_cfb_matches_native_project_streams() -> R {
+    use std::io::{Cursor, Read, Write};
+    let basic = support::project(&[("Launch", "Module", "Attribute VB_Name = \"Launch\"\nSub Main()\nEnd Sub")]);
+    let form = fixture::add_designer(support::project(&[
+        ("NativeForm", "BaseClass", fixture::SOURCE),
+        ("Launch", "Module", "Attribute VB_Name = \"Launch\"\nSub Main()\nNativeForm.Show\nEnd Sub"),
+    ]));
+    let mut extra = cfb::CompoundFile::open_strict(Cursor::new(basic.clone()))?;
+    // Unrelated streams on both sides of the mini-stream cutoff.
+    for len in [4095, 4096, 4097] {
+        extra.create_stream(format!("/Extra{len}"))?.write_all(&vec![0x35; len])?;
+    }
+    for bytes in [basic, form, extra.into_inner().into_inner()] {
+        let mut original = cfb::CompoundFile::open_strict(Cursor::new(bytes.as_slice()))?;
+        let paths: Vec<_> = original.walk().filter(|e| e.is_stream()).map(|e| e.path().to_owned()).collect();
+        let limits = vba_project::Limits::default();
+        let bounds = craft_cfb::Limits { max_dir_entries: limits.entries, max_stream_size: limits.stream_bytes as u64 };
+        assert!(craft_cfb::CompoundFile::open_with(&bytes, craft_cfb::Limits { max_dir_entries: 1, ..bounds }).is_err());
+        let candidate = craft_cfb::CompoundFile::open_with(&bytes, bounds)?;
+        candidate.validate_root_chain()?;
+        assert_eq!(
+            candidate.walk().iter().filter(|&&id| candidate.entry(id).is_some_and(|e| e.kind == craft_cfb::EntryKind::Stream)).count(),
+            paths.len()
+        );
+        let mut writer = craft_cfb::Writer::new(craft_cfb::Version::V3);
+        for path in &paths {
+            let mut expected = Vec::new();
+            original.open_stream(path)?.read_to_end(&mut expected)?;
+            let key = path.to_str().ok_or("fixture path")?.trim_start_matches('/');
+            let data = candidate.read_path_capped(key, expected.len() as u64)?;
+            assert_eq!(data, expected, "{key}");
+            if !data.is_empty() {
+                assert!(candidate.read_path_capped(key, data.len() as u64 - 1).is_err());
+            }
+            writer.stream_at(key, data)?;
+        }
+        let rebuilt = writer.finish();
+        let mut check = cfb::CompoundFile::open_strict(Cursor::new(&rebuilt))?;
+        for path in paths {
+            let mut expected = Vec::new();
+            let mut actual = Vec::new();
+            original.open_stream(&path)?.read_to_end(&mut expected)?;
+            check.open_stream(&path)?.read_to_end(&mut actual)?;
+            assert_eq!(actual, expected, "{}", path.display());
+        }
+        let before = vba_project::decode(&bytes, &limits)?;
+        let after = vba_project::decode(&rebuilt, &limits)?;
+        assert_eq!(before.modules.len(), after.modules.len());
+        for (a, b) in before.modules.iter().zip(&after.modules) {
+            assert_eq!(a.name, b.name);
+            assert_eq!(a.source, b.source);
+        }
+    }
+    Ok(())
+}

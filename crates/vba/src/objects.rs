@@ -95,19 +95,49 @@ pub(crate) fn numeric_index(value: &Value) -> HostResult<i32> {
 }
 
 impl Bridge {
-    fn collection_item(&mut self, session: &Session, call: &HostCall) -> HostResult<Value> {
+    // Chart sheets are preserved package parts, without editable worksheet objects.
+    // Keep their tab slots so a macro cannot write to a different sheet by accident.
+    fn chart_tabs(session: &Session, mixed: bool) -> HostResult<&[gridcraft_model::PreservedSheet]> {
+        if !mixed {
+            return Ok(&[]);
+        }
+        let wb = &session.doc().map_err(|e| failure(91, e.to_string()))?.wb;
+        let Some(parts) = &wb.preserved else { return Ok(&[]) };
+        if parts.chart_sheets_unreadable {
+            return Err(failure(1004, "The workbook's chart sheet order is unavailable"));
+        }
+        Ok(&parts.sheets)
+    }
+    fn collection_item(&mut self, session: &Session, call: &HostCall, mixed: bool) -> HostResult<Value> {
         let args = arguments(call, &["Index"])?;
         let value = required(&args, 0)?;
         let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;
+        let charts = Self::chart_tabs(session, mixed)?;
+        let unsupported = || failure(1004, "Chart sheet objects are not supported");
         let sheet = if matches!(value, Value::String(_)) {
             let name = string(value)?;
+            if charts.iter().any(|tab| tab.name.eq_ignore_ascii_case(&name)) {
+                return Err(unsupported());
+            }
             doc.wb.sheets.iter().position(|s| s.name.eq_ignore_ascii_case(&name)).ok_or_else(|| failure(9, "worksheet not found"))?
         } else {
             let index = numeric_index(value)?;
-            usize::try_from(index.checked_sub(1).ok_or_else(|| failure(9, "worksheet index out of range"))?)
-                .ok()
-                .filter(|i| *i < doc.wb.sheets.len())
-                .ok_or_else(|| failure(9, "worksheet index out of range"))?
+            let mut slot = usize::try_from(index).ok().and_then(|i| i.checked_sub(1)).ok_or_else(|| failure(9, "worksheet index out of range"))?;
+            let mut positions: Vec<_> = charts.iter().map(|tab| tab.before.min(doc.wb.sheets.len())).collect();
+            positions.sort_unstable();
+            for before in positions {
+                if slot < before {
+                    break;
+                }
+                if slot == before {
+                    return Err(unsupported());
+                }
+                slot -= 1;
+            }
+            if slot >= doc.wb.sheets.len() {
+                return Err(failure(9, "worksheet index out of range"));
+            }
+            slot
         };
         self.intern(Object::Sheet(sheet))
     }
@@ -173,6 +203,9 @@ impl Bridge {
                 session.documents().iter().map(|doc| Object::Document(doc.uid, Box::new(Object::Workbook))).collect()
             }
             Object::Worksheets | Object::Sheets => {
+                if !Self::chart_tabs(session, object == Object::Sheets)?.is_empty() {
+                    return Err(failure(1004, "Cannot enumerate chart sheets. Use Worksheets to enumerate worksheets."));
+                }
                 let n = session.doc().map_err(|e| failure(91, e.to_string()))?.wb.sheets.len();
                 if n > MAX_OBJECTS {
                     return Err(failure(7, "collection enumeration budget"));
@@ -575,7 +608,7 @@ impl Bridge {
                         if call.arguments.is_empty() {
                             self.intern(if member == "worksheets" { Object::Worksheets } else { Object::Sheets })
                         } else {
-                            self.collection_item(session, &call)
+                            self.collection_item(session, &call, member == "sheets")
                         }
                     }
                     "range" if object == Object::Application => self.construct_range(session, implicit_sheet, None, true, &call),
@@ -599,11 +632,14 @@ impl Bridge {
                 "count" => {
                     arguments(&call, &[])?;
                     Ok(Value::Long(
-                        i32::try_from(session.doc().map_err(|e| failure(91, e.to_string()))?.wb.sheets.len())
-                            .map_err(|_| failure(6, "collection Count overflow"))?,
+                        i32::try_from(
+                            session.doc().map_err(|e| failure(91, e.to_string()))?.wb.sheets.len()
+                                + Self::chart_tabs(session, object == Object::Sheets)?.len(),
+                        )
+                        .map_err(|_| failure(6, "collection Count overflow"))?,
                     ))
                 }
-                "item" => self.collection_item(session, &call),
+                "item" => self.collection_item(session, &call, object == Object::Sheets),
                 _ => Err(failure(438, format!("{receiver}.{} is not a supported member", call.member))),
             },
             Object::Sheet(sheet) if read_kind(call.kind) => match member.as_str() {

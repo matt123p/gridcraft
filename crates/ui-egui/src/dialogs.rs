@@ -76,6 +76,8 @@ pub struct Dialog {
     /// The first text or number field still has to take keyboard focus (set when a form opens,
     /// used once): like Excel, Column Width opens ready to type, its value selected.
     focus_first_field: bool,
+    #[cfg(feature = "vba")]
+    vba_function: Option<gridcraft_vba::worksheet::Entry>,
     picture_inbox: Option<crate::Inbox>,
     /// The workbook and sheet that a dialog with a fixed target was opened on.
     view_target: Option<(u64, usize)>,
@@ -285,6 +287,8 @@ impl Dialog {
             result: None,
             show_password: false,
             focus_first_field: true,
+            #[cfg(feature = "vba")]
+            vba_function: None,
             picture_inbox: None,
             view_target: None,
             name_selection_target: None,
@@ -314,6 +318,8 @@ impl Dialog {
             result: None,
             show_password: false,
             focus_first_field: false,
+            #[cfg(feature = "vba")]
+            vba_function: None,
             picture_inbox: None,
             view_target: None,
             name_selection_target: None,

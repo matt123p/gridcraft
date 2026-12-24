@@ -59,6 +59,9 @@ fn unchanged_xlsm_load_compile_trust_run_save_reopen() -> R {
     let (mut s, mut b, mut ide) = load(&bytes);
     let original = s.doc()?.wb.vba_project.clone().unwrap();
     assert_eq!(ide.mode(), Mode::Design);
+    let entries = gridcraft_vba::worksheet::Project::ide_entries(&ide)?;
+    assert!(entries.iter().any(|entry| entry.name == "Shadow" && !entry.function));
+    assert_eq!(ide.mode(), Mode::Design);
     assert_eq!(ide.modules.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), [STANDARD, SHEET, BOOK, COUNTER, SINK]);
     assert_eq!(value(&s.doc()?.wb, 0, "Z1"), Value::Empty);
     ide.entry = "Main".into();

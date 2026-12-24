@@ -333,3 +333,43 @@ fn unhandled_run_error_stops_the_caller_but_child_handled_errors_return_normally
     assert_eq!(s.doc()?.undo.len(), 1);
     Ok(())
 }
+
+#[test]
+fn completed_failed_and_reset_runs_keep_one_undo_and_journal_only_edits() -> R {
+    for (end, mode) in [("", Mode::Completed), ("Err.Raise 5", Mode::Failed), ("Stop", Mode::Break)] {
+        let source = format!("Sub Main()\nRange(\"A1\").Value2 = 11\nRange(\"B1\").Value2 = 22\n{end}\nEnd Sub");
+        let (mut s, mut b, mut ide) = setup(&source, None)?;
+        let start = s.journal.len();
+        let history = s.doc()?.undo.len();
+        b.dispatch(&mut s, &mut ide, Action::Run)?;
+        for _ in 0..100 {
+            if ide.mode() != Mode::Running {
+                break;
+            }
+            b.tick(&mut s, &mut ide)?;
+        }
+        assert_eq!(ide.mode(), mode, "{end} {:?}", ide.diagnostics);
+        if mode == Mode::Break {
+            assert!(s.in_group(s.doc()?.uid));
+            b.dispatch(&mut s, &mut ide, Action::Reset)?;
+        }
+        assert!(!s.in_group(s.doc()?.uid));
+        assert_eq!(s.doc()?.undo.len(), history + 1);
+        assert_eq!(value(&s, "A1"), CellValue::Number(11.));
+        assert_eq!(value(&s, "B1"), CellValue::Number(22.));
+        let edits = &s.journal[start..];
+        assert_eq!(edits.len(), 2, "{edits:?}");
+        let mut replay = Session::new();
+        replay.new_workbook();
+        for (id, params) in edits {
+            assert!(!id.starts_with("vba.") && params.get("trusted").is_none());
+            replay.execute(id, params.clone())?;
+        }
+        assert_eq!(value(&replay, "A1"), value(&s, "A1"));
+        assert_eq!(value(&replay, "B1"), value(&s, "B1"));
+        s.execute("edit.undo", serde_json::json!({}))?;
+        assert_eq!(value(&s, "A1"), CellValue::Empty);
+        assert_eq!(value(&s, "B1"), CellValue::Empty);
+    }
+    Ok(())
+}

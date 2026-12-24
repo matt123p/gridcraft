@@ -56,8 +56,10 @@ you do not need a sibling repository checkout.
 5. Use **Save Source to Workbook** to retain standard-module source, then save
    the workbook normally. You can also export modules as plain source files.
 
-**Alt+F8** or **View → Macros → View Macros** opens the macro picker. It lists
-public, no-argument Subs. **Edit** and **Step Into** open the selected procedure.
+**Alt+F8** or **View → Macros → View Macros** opens the macro picker.
+Choose **GridCraft macros and scripts** for command-based automation or **VBA macros**
+for public, no-argument Subs in standard modules. Switching tabs does not run a macro.
+Opening a workbook keeps execution subject to the workbook's trust settings. **Edit** and **Step Into** open the selected procedure.
 Macro assignments to worksheet shapes and the Quick Access Toolbar are also
 available. Design Mode lets you edit assigned shapes without running them.
 
@@ -72,7 +74,11 @@ End Function
 ```
 
 `=Triple(A1)` returns 21 when A1 contains 7. Applied Functions also appear in
-**Insert Function → User Defined**. Worksheet functions have a read-only workbook
+**Insert Function → User Defined**. Select a function to see its description,
+when supplied, and open **Function Arguments**. Required arguments are bold.
+Leave trailing optional fields blank to use their VBA defaults. A `ParamArray`
+offers another field when you fill the last one. The worksheet host accepts up
+to 64 arguments per call. Worksheet functions have a read-only workbook
 context and stricter execution limits than macros.
 
 ## Opening Excel workbooks

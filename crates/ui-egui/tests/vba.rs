@@ -55,6 +55,7 @@ fn function_picker_keeps_stored_vba_functions_in_the_typed_catalogue() {
     h.run_steps(3);
     assert_eq!(h.state().dialog.as_ref().map(|d| d.name.as_str()), Some("functionArguments"));
     assert_eq!(h.state().editor.as_ref().map(|editor| editor.text.as_str()), Some("=Triple()"));
+    assert!(h.query_by_label("x").is_some());
     h.input_mut().events.push(egui::Event::Text("4".into()));
     h.run_steps(3);
     assert_eq!(h.state().editor.as_ref().map(|editor| editor.text.as_str()), Some("=Triple(4)"));
@@ -455,4 +456,63 @@ fn clean_idle_editor_does_not_block_closing_its_workbook() {
     assert_eq!(app.vba.as_ref().unwrap().project.ide.mode(), Mode::Design);
     app.run("file.close", json!({"force":true,"document":true})).unwrap();
     assert!(app.session.documents().is_empty());
+}
+
+#[test]
+fn stored_project_can_switch_between_both_macro_pickers_without_running_code() {
+    let mut a = worksheet_app();
+    a.run("vba.apply", json!({})).unwrap();
+    a.run("vba.close", json!({})).unwrap();
+    a.show_open_warnings(&json!({"warnings":["macros (VBA project) were kept but not executed"]}));
+    assert!(a.notice.as_ref().unwrap().text.contains("requires your permission"));
+    a.notice = None;
+    a.open_dialog("macros", json!({}));
+    let mut h = common::harness_with(common::builder().with_size(egui::vec2(1440., 900.)), a, 4);
+    assert!(h.state().vba.is_none());
+    h.get_by_label("VBA macros").click();
+    h.run_steps(3);
+    assert_eq!(h.state().dialog.as_ref().unwrap().values["macro"], "Fill");
+    assert!(h.query_by_label("Step Into").is_some());
+    h.get_by_label("GridCraft macros and scripts").click();
+    h.run_steps(3);
+    assert_eq!(h.state().dialog.as_ref().unwrap().values["vbaTab"], false);
+    assert!(h.query_by_label("Options…").is_some());
+    assert!(cell(h.state(), "A1").is_empty());
+}
+
+#[test]
+fn vba_argument_dialog_uses_description_defaults_and_repeating_fields() {
+    use gridcraft_vba::worksheet::Project;
+    let mut a = app();
+    let source = r#"Public Function ScaleBy(ByVal amount As Double, Optional ByVal factor As Double = 2) As Double
+Attribute ScaleBy.VB_Description = "Scale an amount"
+ScaleBy = amount * factor
+End Function
+Public Function CollectAll(ParamArray items() As Variant) As Long
+CollectAll = 1
+End Function"#;
+    let project = Project { modules: vec![("Numbers.bas".into(), source.into())], ..Default::default() };
+    project.store(&mut a.session).unwrap();
+    let entries = project.entries().unwrap();
+    assert_eq!(entries[0].description.as_deref(), Some("Scale an amount"));
+    assert!(!entries[0].arguments[0].optional);
+    assert_eq!(entries[0].arguments[1].default.as_deref(), Some("2"));
+    assert!(entries[1].arguments[0].param_array);
+    a.open_dialog("functionArguments", json!({"name": "ScaleBy"}));
+    let mut h = common::harness_with(common::builder().with_size(egui::vec2(1440., 900.)), a, 4);
+    assert!(h.query_by_label("amount").is_some());
+    assert!(h.query_by_label("factor").is_some());
+    h.input_mut().events.push(egui::Event::Text("8".into()));
+    h.run_steps(3);
+    assert_eq!(h.state().editor.as_ref().unwrap().text, "=ScaleBy(8)");
+    h.get_by_label("Cancel").click();
+    h.run_steps(3);
+    h.state_mut().open_dialog("functionArguments", json!({"name":"CollectAll"}));
+    h.run_steps(3);
+    assert!(h.query_by_label("items").is_some());
+    h.input_mut().events.push(egui::Event::Text("1".into()));
+    h.run_steps(3);
+    assert!(h.query_by_label("items2").is_some());
+    assert_eq!(h.state().editor.as_ref().unwrap().text, "=CollectAll(1)");
+    assert!(h.state().vba.is_none());
 }

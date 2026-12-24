@@ -58,6 +58,8 @@ impl SheetApp {
             let dropped = vba.iter().any(|m| m.contains("dropped"));
             let text = if dropped {
                 "This workbook's VBA macros could not be loaded and were dropped, so they will not be in the saved file. Keep the original file."
+            } else if cfg!(feature = "vba") {
+                "This workbook contains VBA macros. GridCraft keeps them when you save as .xlsm. Running VBA requires your permission."
             } else {
                 "This workbook contains VBA macros. GridCraft keeps them when you save as .xlsm, but does not run them."
             };

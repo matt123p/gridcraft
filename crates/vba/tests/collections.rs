@@ -153,3 +153,49 @@ fn pause_safe_watches_and_trust_revocation_do_not_replay_loop_effects() -> R {
     assert!(!s.in_group(b.document()));
     Ok(())
 }
+
+#[test]
+fn preserved_chart_tabs_never_redirect_a_sheet_write() -> R {
+    use gridcraft_model::{Preserved, PreservedSheet, Visibility};
+    use std::sync::Arc;
+    let (mut s, mut b, mut ide) = setup(
+        r#"Sub Main()
+Range("A1") = Sheets.Count
+Range("A2") = Worksheets.Count
+Range("A3") = ThisWorkbook.Sheets(3).Name
+Range("A4") = Sheets.Item(3).Name
+On Error Resume Next
+Sheets(1).Range("B1") = 99
+Range("A5") = Err.Number
+Err.Clear
+Sheets("Chart2").Range("B1") = 99
+Range("A6") = Err.Number
+End Sub"#,
+    )?;
+    let wb = Arc::make_mut(&mut s.doc_mut()?.wb);
+    let n = wb.sheets.len();
+    let first = wb.sheet(0).ok_or("first")?.name.clone();
+    wb.preserved = Some(Arc::new(Preserved {
+        sheets: (1..=2)
+            .map(|i| PreservedSheet {
+                name: format!("Chart{i}"),
+                visibility: Visibility::Visible,
+                rel_id: format!("rId{i}"),
+                before: 0,
+                sheet_id: i + 10,
+            })
+            .collect(),
+        ..Default::default()
+    }));
+    run(&mut s, &mut b, &mut ide)?;
+    assert_eq!(cell(&s, "A1")?, CellValue::Number((n + 2) as f64));
+    assert_eq!(cell(&s, "A2")?, CellValue::Number(n as f64));
+    for address in ["A3", "A4"] {
+        assert_eq!(cell(&s, address)?, CellValue::Text(first.clone().into()));
+    }
+    for address in ["A5", "A6"] {
+        assert_eq!(cell(&s, address)?, CellValue::Number(1004.));
+    }
+    assert!(cell(&s, "B1")?.is_empty());
+    Ok(())
+}

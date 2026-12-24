@@ -385,22 +385,34 @@ pub fn open_dialog(app: &mut SheetApp, params: &Json) -> Dialog {
 /// The Macros dialog's body: the name box and the list on the left, the buttons on the right, the
 /// description under them; Options… switches to the shortcut and description of one macro.
 pub fn macros_dialog(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, open: &mut bool) {
-    // While the VBA host is active in this session (or a shape's Assign Macro… opened the
-    // dialog), it shows its own picker: Run / Step Into / Edit, and Assign / Add to Toolbar for
-    // shapes and buttons. It closes the dialog when one of those runs (`true`).
-    #[cfg(feature = "vba")]
-    if app.vba.is_some() || d.values.get("shape").is_some() || d.values.get("assign").and_then(Json::as_bool) == Some(true) {
-        if crate::vba::macro_picker(app, ui, &mut d.values) {
-            *open = false;
-        }
-        return;
-    }
     // Its rows and the Options pane are the workbook's it opened on: another workbook becoming
     // active (an agent) closes it rather than run, delete or change a macro of the same name there.
     let active = app.session.active().map(|doc| doc.uid);
     if d.values.get("doc").and_then(Json::as_u64).is_some_and(|doc| Some(doc) != active) {
         *open = false;
         return;
+    }
+    #[cfg(feature = "vba")]
+    {
+        let assign = d.values.contains_key("shape") || d.values.get("assign").and_then(Json::as_bool) == Some(true);
+        let mut vba = d
+            .values
+            .get("vbaTab")
+            .and_then(Json::as_bool)
+            .unwrap_or_else(|| d.values.contains_key("macro") || app.vba.as_ref().is_some_and(|e| Some(e.project.bridge.document()) == active));
+        if !assign {
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut vba, false, app.ui.language.tr("GridCraft macros and scripts"));
+                ui.selectable_value(&mut vba, true, app.ui.language.tr("VBA macros"));
+            });
+            d.values.insert("vbaTab".into(), json!(vba));
+        }
+        if assign || vba {
+            if crate::vba::macro_picker(app, ui, &mut d.values) {
+                *open = false;
+            }
+            return;
+        }
     }
     // Scripts can change while the dialog is open (Delete): read them again when the workbook does.
     let rev = app.session.active().map(|doc| doc.revision).unwrap_or(0);
@@ -531,7 +543,12 @@ pub fn macros_dialog(app: &mut SheetApp, ui: &mut Ui, d: &mut Dialog, open: &mut
     if vba {
         ui.add_space(6.0);
         ui.label(
-            egui::RichText::new("This workbook also has a VBA project. GridCraft keeps it when you save but does not run it.").color(t.text_dim),
+            egui::RichText::new(if cfg!(feature = "vba") {
+                "This workbook also has a VBA project. Choose VBA macros to inspect it. Running VBA requires your permission."
+            } else {
+                "This workbook also has a VBA project. GridCraft keeps it when you save but does not run it."
+            })
+            .color(t.text_dim),
         );
     }
     d.values.insert("name".into(), json!(name));

@@ -27,6 +27,7 @@ vba-values = { git = "https://github.com/matt123p/tiny-vba.git", tag = "v0.0.4" 
 vba-runtime = { git = "https://github.com/matt123p/tiny-vba.git", tag = "v0.0.4" }
 
 [dev-dependencies]
+craft-cfb = { workspace = true }
 image = { workspace = true }
 gridcraft-xlsx = { workspace = true }
 cfb = "=0.14.0"

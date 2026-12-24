@@ -29,8 +29,18 @@ pub struct Project {
     #[serde(default)]
     pub toolbar: Vec<String>,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
+pub struct Argument {
+    pub name: String,
+    pub optional: bool,
+    pub param_array: bool,
+    pub default: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
 pub struct Entry {
+    pub arguments: Vec<Argument>,
+    pub description: Option<String>,
     pub name: String,
     pub signature: String,
     pub function: bool,
@@ -103,7 +113,7 @@ impl Project {
     }
     /// Discover public entries in standard modules, including those in a native
     /// project whose document modules or forms cannot use workbook source storage.
-    pub(crate) fn ide_entries(ide: &Ide) -> Result<Vec<Entry>> {
+    pub fn ide_entries(ide: &Ide) -> Result<Vec<Entry>> {
         let modules = ide.modules.iter().filter(|m| m.kind == ModuleKind::Standard).map(|m| (m.name.clone(), m.text.clone())).collect::<Vec<_>>();
         if modules.is_empty() {
             return Ok(vec![]);
@@ -112,7 +122,7 @@ impl Project {
     }
     pub fn entries(&self) -> Result<Vec<Entry>> {
         let mut entries = Vec::new();
-        for parsed in self.parsed()? {
+        for (parsed, (_, source)) in self.parsed()?.into_iter().zip(&self.modules) {
             if parsed.module.options.iter().any(|o| matches!(o, vba_syntax::ModuleOption::Private(_))) {
                 continue;
             }
@@ -126,7 +136,31 @@ impl Project {
                 if entries.iter().any(|e: &Entry| e.name.eq_ignore_ascii_case(&name)) {
                     return Err(diagnostic("ambiguous public VBA entry name"));
                 }
-                entries.push(Entry { name, signature, function });
+                let arguments = p
+                    .parameters
+                    .iter()
+                    .map(|arg| Argument {
+                        name: arg.name.spelling.clone(),
+                        optional: arg.optional || arg.param_array,
+                        param_array: arg.param_array,
+                        default: arg
+                            .default
+                            .as_ref()
+                            .and_then(|expr| source.get(expr.span.start() as usize..expr.span.end() as usize))
+                            .map(str::to_owned),
+                    })
+                    .collect();
+                let description = parsed.module.attributes.iter().find_map(|attr| {
+                    if matches!(&attr.owner, vba_syntax::AttributeOwner::Member(owner) if owner.eq_ignore_ascii_case(&name))
+                        && attr.path.last().is_some_and(|key| key.spelling.eq_ignore_ascii_case("VB_Description"))
+                        && let vba_syntax::ExprKind::String(text) = &attr.value.kind
+                    {
+                        Some(text.clone())
+                    } else {
+                        None
+                    }
+                });
+                entries.push(Entry { name, signature, function, arguments, description });
             }
         }
         Ok(entries)
@@ -192,14 +226,9 @@ impl Functions {
             if modules.iter().any(|m| m.module.procedures.iter().any(|p| p.name.spelling.eq_ignore_ascii_case(&wrapper))) {
                 return Err(diagnostic("reserved worksheet invocation name"));
             }
-            let parameters = (0..procedure.parameters.len()).map(|i| format!("ByVal GridCraftArgument{i} As Variant")).collect::<Vec<_>>().join(", ");
-            let call =
-                |count: usize| format!("{}({})", entry.name, (0..count).map(|i| format!("(GridCraftArgument{i})")).collect::<Vec<_>>().join(", "));
-            let mut text = format!("\nPublic Function {wrapper}({parameters}) As Variant\n");
-            for (i, _) in procedure.parameters.iter().enumerate().filter(|(_, p)| p.optional) {
-                text.push_str(&format!("If IsMissing(GridCraftArgument{i}) Then\n{wrapper} = {}\nExit Function\nEnd If\n", call(i)));
-            }
-            text.push_str(&format!("{wrapper} = {}\nEnd Function\n", call(procedure.parameters.len())));
+            // The compiler needs a ByVal launch entry. Leave it idle and let the VM
+            // bind the public function's ByRef copies, defaults and ParamArray directly.
+            let text = format!("\nPublic Sub {wrapper}()\nEnd Sub\n");
             let mut compiled_modules = modules.clone();
             let (name, source) = project.modules.get(module_index).ok_or_else(|| diagnostic("module disappeared"))?;
             let source =
@@ -502,17 +531,12 @@ impl CustomFunctions for Functions {
         if arguments.iter().map(Value::payload_bytes).fold(0usize, usize::saturating_add) > 8 * 1024 * 1024 {
             return fail();
         }
-        let p = program.program().procedures.get(program.program().entry.0 as usize)?;
-        if arguments.len() > p.parameters.len() {
-            return fail();
-        }
-        arguments.resize(p.parameters.len(), Value::Missing);
         let Ok(binding) = HostBinding::for_program(program, self.identity, self.binding.clone()) else {
             return fail();
         };
         let limits = Limits { instructions: 100_000, slice: 4096, payload: 8 * 1024 * 1024, depth: 64, ..Default::default() };
         let type_resolver: Arc<dyn vba_foreign::ObjectTypeResolver> = self.objects.clone();
-        let Ok(mut vm) = vba_vm::Session::new_with_type_resolver(program.clone(), 1, arguments, Some(binding), limits, Some(type_resolver)) else {
+        let Ok(mut vm) = vba_vm::Session::new_idle_with_type_resolver(program.clone(), 1, Some(binding), limits, Some(type_resolver)) else {
             return fail();
         };
         let Ok(intrinsic_context) = vba_vm::IntrinsicContextConfig::new("invariant".into(), "Gregorian".into(), "UTF-16".into(), usize::BITS as u8)
@@ -526,12 +550,6 @@ impl CustomFunctions for Functions {
             return fail();
         }
         if vm.set_date_conversion_service(Arc::new(runtime_services::HostDateConversion)).is_err() {
-            return fail();
-        }
-        let saved_state = self.states.lock().ok().and_then(|states| states.get(&name.to_ascii_uppercase()).cloned());
-        if let Some(state) = saved_state
-            && vm.restore_project(state).is_err()
-        {
             return fail();
         }
         let caller_range = ranges::Range::from(gridcraft_engine::core::RangeRef::cell(context.caller));
@@ -549,6 +567,18 @@ impl CustomFunctions for Functions {
             caller,
             volatile: volatile.clone(),
         };
+        let ir = program.program();
+        let owner = ir.procedures.get(ir.entry.0 as usize)?.source;
+        let module = &ir.sources.get(owner.0 as usize)?.module;
+        if vm.schedule_host_procedure(&format!("{module}.{name}"), arguments).is_err() || vm.start_next_callback(&mut host).is_err() {
+            return fail();
+        }
+        let saved_state = self.states.lock().ok().and_then(|states| states.get(&name.to_ascii_uppercase()).cloned());
+        if let Some(state) = saved_state
+            && vm.restore_project(state).is_err()
+        {
+            return fail();
+        }
         // A single bounded synchronous invocation; no engine borrow or host mutation is possible.
         for _ in 0..26 {
             let quota = self.remaining.load(Ordering::Acquire).min(4096) as u32;

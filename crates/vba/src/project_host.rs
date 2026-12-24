@@ -60,12 +60,7 @@ impl WorkbookProject {
     }
 
     pub fn entries(&self) -> Result<Json> {
-        Ok(json!(
-            Project::ide_entries(&self.ide)?
-                .into_iter()
-                .map(|entry| { json!({"name":entry.name,"signature":entry.signature,"function":entry.function}) })
-                .collect::<Vec<_>>()
-        ))
+        Ok(json!(Project::ide_entries(&self.ide)?))
     }
 
     pub fn select_sub(&mut self, params: &Json) -> Result<()> {

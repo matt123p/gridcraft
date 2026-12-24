@@ -14,7 +14,11 @@ fn project_functions(app: &SheetApp) -> Vec<crate::function_library::FnEntry> {
     entries
         .into_iter()
         .filter(|entry| entry.function)
-        .map(|entry| crate::function_library::FnEntry { name: entry.name, category: USER_DEFINED.into(), description: entry.signature })
+        .map(|entry| crate::function_library::FnEntry {
+            name: entry.name,
+            category: USER_DEFINED.into(),
+            description: entry.description.map_or_else(|| entry.signature.clone(), |text| format!("{}\n{text}", entry.signature)),
+        })
         .collect()
 }
 
@@ -141,8 +145,18 @@ pub(super) fn insert_function(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dia
     });
     if let Some(f) = hits.get(d.list_index) {
         ui.separator();
-        ui.label(egui::RichText::new(crate::formula_locale::signature(&f.name, locale, language).unwrap_or_else(|| f.description.clone())).strong());
-        ui.label(crate::formula_locale::description(&f.name, locale, language).unwrap_or_else(|| f.description.clone()));
+        if f.category == USER_DEFINED {
+            let mut lines = f.description.lines();
+            ui.strong(lines.next().unwrap_or_default());
+            for line in lines {
+                ui.label(line);
+            }
+        } else {
+            ui.label(
+                egui::RichText::new(crate::formula_locale::signature(&f.name, locale, language).unwrap_or_else(|| f.description.clone())).strong(),
+            );
+            ui.label(crate::formula_locale::description(&f.name, locale, language).unwrap_or_else(|| f.description.clone()));
+        }
     }
     let mut open = true;
     ok_cancel(ui, confirm, &mut open);

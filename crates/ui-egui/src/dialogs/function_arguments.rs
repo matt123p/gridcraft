@@ -107,13 +107,31 @@ pub(crate) fn open(app: &mut SheetApp, params: &Json) -> Option<Dialog> {
         "Function Arguments",
         json!({"function": name, "args": args, "given": args.len(), "before": before, "after": after, "restore": restore, "active": 0}),
     );
+    // Snapshot metadata once. Opening the dialog must never compile or run workbook code.
+    #[cfg(feature = "vba")]
+    if crate::formula_bar::function_signature(app.editor.as_ref()?.locale.canonical_name(&name)).is_none() {
+        d.vba_function = app
+            .session
+            .active()
+            .and_then(|doc| gridcraft_vba::worksheet::Project::read(&doc.wb).ok().flatten())
+            .and_then(|project| project.entries().ok())
+            .and_then(|entries| entries.into_iter().find(|e| e.function && e.name.eq_ignore_ascii_case(&name)));
+    }
     d.focus_first_field = true;
     Some(d)
 }
 
 /// The function's parameters, from the catalog's signature, or `arg1`, `arg2`… for a function it
 /// doesn't hold.
-pub(crate) fn params_of(name: &str, locale: FormulaLocale) -> Params {
+fn params_of(d: &Dialog, locale: FormulaLocale) -> Params {
+    #[cfg(feature = "vba")]
+    if let Some(entry) = &d.vba_function {
+        return Params {
+            params: entry.arguments.iter().map(|arg| params::Param { name: arg.name.clone(), optional: arg.optional }).collect(),
+            repeat: entry.arguments.iter().position(|arg| arg.param_array).map(|i| (i, 1)),
+        };
+    }
+    let name = d.values.get("function").and_then(Json::as_str).unwrap_or_default();
     crate::formula_bar::function_signature(locale.canonical_name(name)).map_or_else(Params::generic, |s| Params::parse(&s))
 }
 
@@ -132,7 +150,7 @@ fn text_value(d: &Dialog, key: &str) -> String {
 /// The call the fields make (`SUM(A1:A3,B1)`) and the whole formula with it.
 pub(crate) fn compose(d: &Dialog, locale: FormulaLocale) -> (String, String) {
     let name = text_value(d, "function");
-    let p = params_of(&name, locale);
+    let p = params_of(d, locale);
     let args = args_of(d, &p);
     let given = d.values.get("given").and_then(Json::as_u64).map_or(0, |g| g as usize);
     let call = format!("{name}({})", p.written_keeping(&args, given).join(&locale.list_separator().to_string()));
@@ -251,9 +269,12 @@ pub(super) fn function_arguments(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut 
     let language = app.ui.language;
     let locale = app.editor.as_ref().map_or(language.formula_locale(), |e| e.locale);
     let name = text_value(d, "function");
-    let p = params_of(&name, locale);
+    let p = params_of(d, locale);
     let mut args = args_of(d, &p);
     let fields = p.fields(args.len());
+    #[cfg(feature = "vba")]
+    let shown = if d.vba_function.is_some() { fields.iter().map(|p| p.name.clone()).collect() } else { labels(&fields, language) };
+    #[cfg(not(feature = "vba"))]
     let shown = labels(&fields, language);
     let canonical = locale.canonical_name(&name).to_ascii_uppercase();
     ui.label(egui::RichText::new(locale.function_name(&canonical)).strong());
@@ -295,9 +316,23 @@ pub(super) fn function_arguments(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut 
         });
     });
     ui.separator();
-    ui.label(crate::formula_locale::description(&canonical, FormulaLocale::En, language).unwrap_or_default());
+    let description = crate::formula_locale::description(&canonical, FormulaLocale::En, language).unwrap_or_default();
+    #[cfg(feature = "vba")]
+    let description = d.vba_function.as_ref().map(|e| e.description.as_ref().unwrap_or(&e.signature).clone()).unwrap_or(description);
+    ui.label(description);
     if let (Some(field), Some(label)) = (fields.get(active), shown.get(active)) {
         let help = help_text(language, &canonical, &field.name);
+        #[cfg(feature = "vba")]
+        let help = if let Some(entry) = &d.vba_function {
+            match entry.arguments.get(active).or_else(|| entry.arguments.last().filter(|a| a.param_array)) {
+                Some(arg) if arg.param_array => "ParamArray (optional)".to_owned(),
+                Some(arg) if arg.optional => arg.default.as_ref().map_or_else(|| "Optional".to_owned(), |v| format!("Optional (default {v})")),
+                Some(_) => "Required".to_owned(),
+                None => help,
+            }
+        } else {
+            help
+        };
         ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new(format!("{label}:")).strong());
             ui.label(help);

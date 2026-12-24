@@ -3445,6 +3445,7 @@ name = "gridcraft-vba"
 version = "0.20.0"
 dependencies = [
  "cfb",
+ "craft-cfb",
  "gridcraft-chart",
  "gridcraft-engine",
  "gridcraft-model",

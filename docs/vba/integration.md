@@ -218,6 +218,11 @@ entries. This keeps replay and UI/control calls on the same mutation path.
 A macro/event batch holds a spanning undo group through pause, step and resume.
 Completion, failure or Reset finishes successful writes as a grouped undo entry.
 A later failure does not automatically roll back earlier successful operations.
+The [execution tests](../../crates/vba/tests/continuations.rs) cover normal completion,
+an unhandled error and Reset at a breakpoint. Two range writes make one undo step
+in the affected workbook. Each write has its own command journal entry. Replaying
+those entries in a fresh workbook reproduces the cell values without a VBA project
+or a grant of trust. Replay does not reconstruct the original spanning undo group.
 Supported bounded writes validate their own input and permissions before effects.
 
 VBA execution and [GridCraft's declarative macros](../macros.md) share commands
@@ -227,6 +232,37 @@ VBA's partial-effect behavior with the declarative macro runner's rollback polic
 The bridge restores the visible document/window after scoped calls on an
 inactive captured owner. Application-wide operations preflight participating
 documents and their consent before making changes.
+
+## Chart sheets and tab order
+
+`Sheets.Count` includes preserved chart tabs. Numeric `Sheets.Item` and
+`Workbook.Sheets(index)` use the number of worksheets preceding each chart tab
+in the preserved workbook graph. `Worksheets` continues to index worksheets only.
+A reference to a chart tab by name or position raises VBA error 1004, as does
+enumerating a mixed `Sheets` collection. Use `For Each` over `Worksheets` for
+worksheet operations.
+
+The preserved graph holds package parts, relationships and source tab positions.
+GridCraft can omit a chart on export if its source worksheet disappears or its
+name conflicts. A live `Workbook.Charts` collection would need stable identities,
+an editable chart-sheet model, and support for activation and changes to tab
+order. Embedded charts remain accessible through `Worksheet.ChartObjects`.
+
+## Compound-file compatibility
+
+The [native form comparison](../../crates/vba/tests/native_forms.rs) uses
+`craft-cfb` as a test dependency. It compares every stream of two authored
+projects and a variant with extra streams of 4,095, 4,096 and 4,097 bytes
+against `cfb` 0.14. It checks directory and read limits and rebuilds each container.
+Tiny-vba decodes the same module names and source in both copies.
+
+Keep the production reader and writer unchanged. Tiny-vba uses strict opening,
+metered reads and limits on resources. The shared reader tolerates some damaged
+chains and exposes a separate root validation step. Its writer builds a new
+container. A migration needs evidence for malformed containers, aggregate
+read limits, empty storages, class IDs and preservation of unrelated streams
+during edited saves. The comparison checks neither byte-identical containers
+nor compatibility with arbitrary Office files.
 
 ## Objects, context and values
 
@@ -327,8 +363,11 @@ PDF bytes does not count as successfully printing, downloading or opening previe
 
 Applying public Functions installs a provider on the owning open document through
 `calc::CustomFunctions`. The calculator does not know about VBA types or the UI.
-The adapter compiles bounded wrappers that retain VBA coercion/default handling
-and creates a constrained execution context for calculation.
+The adapter compiles an inert launch procedure in each public function's module.
+It starts an idle VM and schedules the module-qualified function through tiny-vba's
+host procedure API. The VM binds owned arguments, applies optional defaults and
+packs the trailing values of a `ParamArray`. The host retains the 64-argument
+limit. Saved function state is restored after binding, before the first instruction.
 
 Scalar/Variant parameters receive values or bounded arrays. Supported Range/Object
 parameters retain read-only reference provenance, including Caller and bounded
@@ -383,7 +422,7 @@ route. Programmatic calls return errors instead of opening implicit dialogs.
 | `vba.status` | Mode, presentation, output, diagnostics and lifecycle status |
 | `vba.showDeveloper` | `{on}`; persisted Developer-tab visibility |
 | `vba.apply` | Save supported standard-module source to workbook storage and register public Functions |
-| `vba.entries` | Discover public Subs and Functions, including signatures |
+| `vba.entries` | Discover public Subs and Functions with signatures, descriptions and argument names, optional flags, default expressions and ParamArray flags |
 | `vba.invoke` | `{entry}`; explicitly run a public no-argument Sub |
 | `vba.assign` | `{entry, id?, at?, caption?}`; assign a shape or insert a native button |
 | `vba.pin` | `{entry, remove?}`; add/remove a workbook macro on the Quick Access Toolbar |
