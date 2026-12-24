@@ -164,7 +164,11 @@ impl Bridge {
                 }
                 _ => {}
             }
-            self.drawing_command(s, sheet, "control.set", json!({"id":v.id,"items":items,"value":value,"selected":selected}))?;
+            let mut p = json!({"id":v.id,"items":items,"value":value});
+            if c.kind == gridcraft_engine::model::FormControlKind::ListBox {
+                p["selected"] = json!(selected);
+            }
+            self.drawing_command(s, sheet, "control.set", p)?;
             return Ok(Value::Empty);
         }
         if call.kind == InvokeKind::Let {

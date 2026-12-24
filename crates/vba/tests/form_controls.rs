@@ -25,6 +25,40 @@ fn run(source: &str) -> Result<Session, Box<dyn std::error::Error>> {
 }
 #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
 #[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
+fn controlformat_list_mutation_on_dropdown_keeps_value_selection() -> R {
+    let s = run(r#"Option Explicit
+Sub Main()
+Dim dd As Shape
+Dim c As ControlFormat
+Set dd=ActiveSheet.Shapes.AddFormControl(xlDropDown, 72, 36, 144, 24)
+Set c=dd.ControlFormat
+c.AddItem "Alpha"
+c.AddItem "Gamma", 2
+If c.ListCount<>2 Then Err.Raise 5
+If c.List(1)<>"Alpha" Then Err.Raise 5
+If c.List(2)<>"Gamma" Then Err.Raise 5
+c.ListIndex=2
+If c.Value<>2 Then Err.Raise 5
+c.RemoveItem 1
+If c.ListCount<>1 Then Err.Raise 5
+If c.List(1)<>"Gamma" Then Err.Raise 5
+If c.ListIndex<>1 Then Err.Raise 5
+c.RemoveAllItems
+If c.ListCount<>0 Then Err.Raise 5
+c.List=Array("X","Y","Z")
+If c.ListCount<>3 Then Err.Raise 5
+c.ListIndex=3
+If c.Value<>3 Then Err.Raise 5
+If c.List(c.ListIndex)<>"Z" Then Err.Raise 5
+End Sub
+"#)?;
+    let sh = s.doc()?.wb.sheet(0).ok_or("sheet")?;
+    assert_eq!(sh.shapes.len(), 1);
+    Ok(())
+}
+
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(all(target_arch = "wasm32", target_os = "unknown")), test)]
 fn shapes_addformcontrol_and_controlformat_use_native_units_types_lists_and_links() -> R {
     let mut s = run(r#"Option Explicit
 Sub Main()
