@@ -703,9 +703,7 @@ impl Bridge {
         let steps = amount.unsigned_abs().min(250);
         let command = if amount > 0 { "home.increaseIndent" } else { "home.decreaseIndent" };
         for _ in 0..steps {
-            session
-                .execute(command, json!({"sheet": sheet, "range": rect.a1()}))
-                .map_err(|e| failure(1004, e.to_string()))?;
+            session.execute(command, json!({"sheet": sheet, "range": rect.a1()})).map_err(|e| failure(1004, e.to_string()))?;
         }
         Ok(Value::Empty)
     }

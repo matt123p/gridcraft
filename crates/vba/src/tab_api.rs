@@ -12,11 +12,7 @@ impl Bridge {
             && c.member.eq_ignore_ascii_case("Tab")
             && reads(c)
         {
-            return Some(if c.arguments.is_empty() {
-                self.feature(Feature::new("Tab", Some(*sheet)))
-            } else {
-                self.tab_dispatch(s, *sheet, c)
-            });
+            return Some(if c.arguments.is_empty() { self.feature(Feature::new("Tab", Some(*sheet))) } else { self.tab_dispatch(s, *sheet, c) });
         }
         let Object::Feature(f) = o else {
             return None;
@@ -31,12 +27,7 @@ impl Bridge {
         let m = c.member.to_ascii_lowercase();
         if reads(c) {
             arguments(c, &[])?;
-            let sh = s
-                .doc()
-                .map_err(|e| failure(91, e.to_string()))?
-                .wb
-                .sheet(sheet)
-                .ok_or_else(|| failure(91, "worksheet gone"))?;
+            let sh = s.doc().map_err(|e| failure(91, e.to_string()))?.wb.sheet(sheet).ok_or_else(|| failure(91, "worksheet gone"))?;
             return match m.as_str() {
                 "parent" => self.intern(Object::Sheet(sheet)),
                 "application" => self.intern(Object::Application),
@@ -60,13 +51,7 @@ impl Bridge {
         }
         let args = arguments(c, &["Value"])?;
         let value = required(&args, 0)?;
-        let current = s
-            .doc()
-            .map_err(|e| failure(91, e.to_string()))?
-            .wb
-            .sheet(sheet)
-            .ok_or_else(|| failure(91, "worksheet gone"))?
-            .tab_color;
+        let current = s.doc().map_err(|e| failure(91, e.to_string()))?.wb.sheet(sheet).ok_or_else(|| failure(91, "worksheet gone"))?.tab_color;
         let color = match m.as_str() {
             "color" => {
                 if matches!(value, Value::Long(-4142)) {
@@ -99,8 +84,7 @@ impl Bridge {
             }
             _ => return Err(failure(438, "Tab member has no native write")),
         }?;
-        s.execute("sheet.tabColor", json!({"sheet": sheet, "color": color}))
-            .map_err(|e| failure(1004, e.to_string()))?;
+        s.execute("sheet.tabColor", json!({"sheet": sheet, "color": color})).map_err(|e| failure(1004, e.to_string()))?;
         Ok(Value::Empty)
     }
 }

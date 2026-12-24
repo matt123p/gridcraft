@@ -72,11 +72,7 @@ impl Bridge {
             "centimeterstopoints" | "inchestopoints" if matches!(call.kind, InvokeKind::Get | InvokeKind::Call) => Some((|| {
                 let args = arguments(call, &["Value"])?;
                 let number = super::format_api::number(required(&args, 0)?)?;
-                Ok(Value::Double(if member == "inchestopoints" {
-                    number * 72.0
-                } else {
-                    number * 72.0 / 2.54
-                }))
+                Ok(Value::Double(if member == "inchestopoints" { number * 72.0 } else { number * 72.0 / 2.54 }))
             })()),
             "displayformulabar" => Some((|| {
                 if matches!(call.kind, InvokeKind::Get | InvokeKind::Call) {
@@ -88,15 +84,15 @@ impl Bridge {
                 }
                 let args = arguments(call, &["Value"])?;
                 let on = super::address::boolean(required(&args, 0)?)?;
-                session
-                    .execute("view.formulaBar", json!({"on": on}))
-                    .map_err(|e| failure(1004, e.to_string()))?;
+                session.execute("view.formulaBar", json!({"on": on})).map_err(|e| failure(1004, e.to_string()))?;
                 Ok(Value::Empty)
             })()),
             "sheetsinnewworkbook" => Some((|| {
                 if matches!(call.kind, InvokeKind::Get | InvokeKind::Call) {
                     arguments(call, &[])?;
-                    return Ok(Value::Long(i32::try_from(session.prefs.sheets_in_new_workbook).map_err(|_| failure(6, "SheetsInNewWorkbook overflow"))?));
+                    return Ok(Value::Long(
+                        i32::try_from(session.prefs.sheets_in_new_workbook).map_err(|_| failure(6, "SheetsInNewWorkbook overflow"))?,
+                    ));
                 }
                 Err(failure(1004, "SheetsInNewWorkbook is read-only: the new-workbook default has no native write"))
             })()),

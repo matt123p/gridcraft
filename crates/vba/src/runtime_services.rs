@@ -164,9 +164,8 @@ fn parse_slash_ymd(text: &str) -> Option<(i64, u32, u32)> {
     Some((year, month, day))
 }
 
-const MONTH_NAMES: [&str; 12] = [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
-];
+const MONTH_NAMES: [&str; 12] =
+    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 fn month_from_name(text: &str) -> Option<u32> {
     let lowered = text.to_ascii_lowercase();
@@ -303,10 +302,7 @@ mod tests {
 
     fn parse(value: &str) -> Result<Option<f64>, Box<dyn std::error::Error>> {
         let text = VbaString::from_utf8(value)?;
-        Ok(HostDateConversion
-            .parse_date(&text, "invariant", "Gregorian")
-            .ok()
-            .flatten())
+        Ok(HostDateConversion.parse_date(&text, "invariant", "Gregorian").ok().flatten())
     }
 
     #[test]
@@ -393,11 +389,9 @@ mod tests {
         assert_eq!(dec, text("Dec").ok());
         let monday = HostDateConversion.weekday_name(2, false, 1, "invariant", "Gregorian").ok().flatten();
         assert_eq!(monday, text("Monday").ok());
-        let monday_from_monday_start =
-            HostDateConversion.weekday_name(1, false, 2, "invariant", "Gregorian").ok().flatten();
+        let monday_from_monday_start = HostDateConversion.weekday_name(1, false, 2, "invariant", "Gregorian").ok().flatten();
         assert_eq!(monday_from_monday_start, text("Monday").ok());
-        let sunday_from_monday_start =
-            HostDateConversion.weekday_name(7, false, 2, "invariant", "Gregorian").ok().flatten();
+        let sunday_from_monday_start = HostDateConversion.weekday_name(7, false, 2, "invariant", "Gregorian").ok().flatten();
         assert_eq!(sunday_from_monday_start, text("Sunday").ok());
         Ok(())
     }
@@ -407,10 +401,7 @@ mod tests {
         let serial = HostClock.now_serial().ok();
         // A native test: the clock is there.
         #[allow(clippy::disallowed_methods)]
-        let days_since_epoch = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .ok()
-            .map(|elapsed| elapsed.as_secs_f64() / SECONDS_PER_DAY);
+        let days_since_epoch = SystemTime::now().duration_since(UNIX_EPOCH).ok().map(|elapsed| elapsed.as_secs_f64() / SECONDS_PER_DAY);
         assert!(serial.is_some_and(|serial| serial >= UNIX_TO_OA_SERIAL));
         assert!(serial.zip(days_since_epoch).is_some_and(|(serial, days)| serial - UNIX_TO_OA_SERIAL >= days - 1.0));
         Ok(())

@@ -650,10 +650,7 @@ impl Bridge {
                 ),
                 "next" | "previous" if read_kind(call.kind) => {
                     arguments(&call, &[])?;
-                    let wb = &session
-                        .doc()
-                        .map_err(|e| failure(91, e.to_string()))?
-                        .wb;
+                    let wb = &session.doc().map_err(|e| failure(91, e.to_string()))?.wb;
                     let last = wb.sheets.len().checked_sub(1).ok_or_else(|| failure(91, "workbook has no sheets"))?;
                     let edge = if member == "next" { sheet >= last } else { sheet == 0 };
                     if edge {

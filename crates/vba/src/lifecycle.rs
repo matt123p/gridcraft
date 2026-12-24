@@ -260,9 +260,7 @@ impl Bridge {
                 arguments(call, &[])?;
                 let doc = session.doc().map_err(|e| failure(91, e.to_string()))?;
                 let ext = doc.path.as_deref().and_then(|p| p.rsplit('.').next()).map(str::to_ascii_lowercase);
-                let kind = doc
-                    .content_kind
-                    .or_else(|| doc.path.as_deref().and_then(gridcraft_engine::io::FileKind::from_path));
+                let kind = doc.content_kind.or_else(|| doc.path.as_deref().and_then(gridcraft_engine::io::FileKind::from_path));
                 let code = match kind {
                     Some(gridcraft_engine::io::FileKind::Xlsx) => match ext.as_deref() {
                         Some("xlsm") => 52,
